@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Adire } from "./adire";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -12,7 +11,19 @@ const rand = (i: number, n: number) => {
   return x - Math.floor(x);
 };
 
-/* ---------- Opening: two panels of adire cloth part around a gold seal ---------- */
+/* ---------- Opening: wine satin drapes part around a gold seal ---------- */
+
+export function Crown({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 32" className={className} aria-hidden="true" fill="currentColor">
+      <path d="M4 28 L8 8 L20 20 L32 2 L44 20 L56 8 L60 28 Z" opacity=".95" />
+      <circle cx="8" cy="7" r="3" />
+      <circle cx="32" cy="2.5" r="3" />
+      <circle cx="56" cy="7" r="3" />
+      <rect x="4" y="27" width="56" height="4" rx="1" />
+    </svg>
+  );
+}
 
 export function Curtain({ monogram }: { monogram: string }) {
   const [open, setOpen] = useState(false);
@@ -20,11 +31,11 @@ export function Curtain({ monogram }: { monogram: string }) {
 
   useEffect(() => {
     document.documentElement.style.overflow = "hidden";
-    const t1 = setTimeout(() => setOpen(true), 1700);
+    const t1 = setTimeout(() => setOpen(true), 1900);
     const t2 = setTimeout(() => {
       setGone(true);
       document.documentElement.style.overflow = "";
-    }, 3300);
+    }, 3500);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -46,39 +57,48 @@ export function Curtain({ monogram }: { monogram: string }) {
       {(["left", "right"] as const).map((side) => (
         <motion.div
           key={side}
-          className="absolute inset-y-0 w-1/2 overflow-hidden bg-[var(--wed-indigo)]"
-          style={{ [side]: 0, boxShadow: side === "left" ? "inset -30px 0 60px rgba(0,0,0,.35)" : "inset 30px 0 60px rgba(0,0,0,.35)" }}
+          className="wed-satin absolute inset-y-0 w-1/2 overflow-hidden"
+          style={{ [side]: 0, boxShadow: side === "left" ? "inset -40px 0 80px rgba(0,0,0,.5)" : "inset 40px 0 80px rgba(0,0,0,.5)" }}
           initial={{ x: 0 }}
-          animate={{ x: open ? (side === "left" ? "-101%" : "101%") : 0 }}
-          transition={{ duration: 1.3, ease: [0.76, 0, 0.24, 1] }}
+          animate={{ x: open ? (side === "left" ? "-101%" : "101%") : 0, skewY: open ? (side === "left" ? -4 : 4) : 0 }}
+          transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1] }}
         >
-          <Adire id={`curtain-${side}`} className="absolute inset-0" opacity={0.35} />
-          <div className={`absolute inset-y-0 ${side === "left" ? "right-0" : "left-0"} w-1.5 bg-[var(--wed-gold)]`} />
+          <motion.div
+            className="absolute inset-0"
+            style={{ background: "linear-gradient(105deg, transparent 30%, rgba(255,220,220,.18) 45%, transparent 60%)" }}
+            animate={{ x: ["-60%", "60%"] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <div className={`absolute inset-y-0 ${side === "left" ? "right-0" : "left-0"} w-2 bg-gradient-to-b from-[var(--wed-gold-light)] via-[var(--wed-gold)] to-[var(--wed-gold-light)]`} />
         </motion.div>
       ))}
       <div className="absolute inset-0 flex items-center justify-center">
         <motion.div
           initial={{ scale: 0, rotate: -120, opacity: 0 }}
-          animate={open ? { scale: 1.6, opacity: 0, rotate: 0 } : { scale: 1, rotate: 0, opacity: 1 }}
+          animate={open ? { scale: 1.8, opacity: 0, rotate: 0 } : { scale: 1, rotate: 0, opacity: 1 }}
           transition={open ? { duration: 0.6, ease } : { type: "spring", stiffness: 120, damping: 12, delay: 0.25 }}
-          className="relative flex h-36 w-36 items-center justify-center rounded-full bg-[var(--wed-gold)] text-[var(--wed-deep)] sm:h-44 sm:w-44"
-          style={{ boxShadow: "0 0 0 6px rgba(200,162,78,.25), 0 0 80px rgba(200,162,78,.55), inset 0 -8px 20px rgba(0,0,0,.25)" }}
+          className="relative flex h-40 w-40 flex-col items-center justify-center rounded-full text-[var(--wed-deep)] sm:h-48 sm:w-48"
+          style={{
+            background: "radial-gradient(circle at 35% 30%, #fff1c8, #e2c27a 35%, #c9a35a 60%, #8f6a2c 100%)",
+            boxShadow: "0 0 0 6px rgba(201,163,90,.25), 0 0 90px rgba(243,220,160,.6), inset 0 -10px 24px rgba(0,0,0,.3)",
+          }}
         >
           <motion.span
-            className="absolute inset-2 rounded-full border-2 border-dashed border-[var(--wed-deep)]/40"
+            className="absolute inset-2.5 rounded-full border-2 border-dotted border-[var(--wed-deep)]/40"
             animate={{ rotate: 360 }}
-            transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+            transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
           />
-          <span className="font-wed-display text-4xl italic sm:text-5xl">{monogram}</span>
+          <Crown className="h-6 w-12 text-[var(--wed-wine)]" />
+          <span className="mt-1 font-wed-display text-5xl font-semibold italic sm:text-6xl">{monogram}</span>
         </motion.div>
       </div>
       <motion.p
-        className="absolute inset-x-0 bottom-10 text-center text-sm text-[var(--wed-mist)]"
+        className="absolute inset-x-0 bottom-10 text-center font-wed-caps text-xs tracking-[0.4em] text-[var(--wed-gold-light)]"
         initial={{ opacity: 0 }}
         animate={{ opacity: open ? 0 : 1 }}
         transition={{ delay: open ? 0 : 1 }}
       >
-        Tap to open
+        TAP TO OPEN
       </motion.p>
     </div>
   );
@@ -106,7 +126,7 @@ export function SplitWord({ text, delay = 0, className }: { text: string; delay?
   );
 }
 
-export function Ampersand({ delay = 0, className }: { delay?: number; className?: string }) {
+export function Ampersand({ delay = 0, className, innerClassName = "" }: { delay?: number; className?: string; innerClassName?: string }) {
   return (
     <motion.span
       className={className}
@@ -115,7 +135,7 @@ export function Ampersand({ delay = 0, className }: { delay?: number; className?
       transition={{ type: "spring", stiffness: 90, damping: 11, delay }}
       aria-label="and"
     >
-      <motion.span className="inline-block" animate={{ y: [0, -10, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: delay + 1.2 }}>
+      <motion.span className={`inline-block ${innerClassName}`} animate={{ y: [0, -10, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: delay + 1.2 }}>
         &amp;
       </motion.span>
     </motion.span>
@@ -131,49 +151,107 @@ export function Enter({ children, delay = 0, className }: { children: ReactNode;
   );
 }
 
-/** The hero cloth, drifting slowly and sliding away as you scroll. */
-export function DriftingCloth() {
+/** The couple's roses, tiara and baby's breath, swaying in from both sides of the hero. */
+export function Florals({ delay = 0 }: { delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "-25%"]);
   return (
-    <motion.div ref={ref} className="absolute inset-0 -z-10 overflow-hidden bg-[var(--wed-indigo)]" style={{ y, scale }}>
-      <motion.div
-        className="absolute -inset-[160px]"
-        animate={{ x: [0, -160], y: [0, -160] }}
-        transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-      >
-        <Adire id="hero" className="absolute inset-0" opacity={0.3} />
-      </motion.div>
-    </motion.div>
+    <div ref={ref} className="pointer-events-none absolute inset-0 -z-[4] overflow-hidden" aria-hidden="true">
+      {(["left", "right"] as const).map((side) => (
+        <motion.div
+          key={side}
+          className={`absolute top-0 ${side === "left" ? "left-0" : "right-0"} h-[36svh] w-[50vw] max-w-[440px] sm:h-[96vh] sm:w-[34vw]`}
+          style={{ y }}
+          initial={{ x: side === "left" ? "-110%" : "110%", rotate: side === "left" ? -14 : 14, opacity: 0 }}
+          animate={{ x: "0%", rotate: 0, opacity: 1 }}
+          transition={{ duration: 1.6, delay: delay + (side === "left" ? 0 : 0.15), ease }}
+        >
+          <motion.div
+            className="h-full w-full"
+            style={{ transformOrigin: side === "left" ? "0% 0%" : "100% 0%" }}
+            animate={{ rotate: side === "left" ? [0, 1.6, 0] : [0, -1.6, 0] }}
+            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: delay + 1.6 }}
+          >
+            <div
+              className="h-full w-full bg-no-repeat"
+              style={{
+                backgroundImage: "url(/wedding/florals.webp)",
+                backgroundSize: "cover",
+                backgroundPosition: "left top",
+                transform: side === "right" ? "scaleX(-1)" : undefined,
+                WebkitMaskImage: "linear-gradient(to right, #000 55%, transparent 96%), linear-gradient(to bottom, #000 70%, transparent 100%)",
+                WebkitMaskComposite: "source-in",
+                maskImage: "linear-gradient(to right, #000 55%, transparent 96%), linear-gradient(to bottom, #000 70%, transparent 100%)",
+                maskComposite: "intersect",
+              }}
+            />
+          </motion.div>
+        </motion.div>
+      ))}
+    </div>
   );
 }
 
-/** Gold dust rising through the hero. Positions are fixed so server and browser agree. */
-export function GoldDust({ count = 28 }: { count?: number }) {
+/** Rose petals drifting down, with gold sparkles. Positions are fixed so server and browser agree. */
+export function Petals({ count = 22, sparkles = 18, className = "absolute inset-0 -z-[3]" }: { count?: number; sparkles?: number; className?: string }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setOn(true), 0);
     return () => clearTimeout(t);
   }, []);
   if (!on) return null;
+  const tones = ["#7d1a33", "#f0a98a", "#a3223f", "#f6c3a8"];
   return (
-    <div className="pointer-events-none absolute inset-0 -z-[5] overflow-hidden" aria-hidden="true">
+    <div className={`pointer-events-none overflow-hidden ${className}`} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => {
         const r = (n: number) => rand(i, n);
-        const size = 2 + r(1) * 5;
+        const size = 10 + r(1) * 14;
         return (
           <motion.span
-            key={i}
-            className="absolute rounded-full"
-            style={{ left: `${r(2) * 100}%`, bottom: -10, width: size, height: size, background: i % 5 === 0 ? "var(--wed-coral)" : "var(--wed-gold)", boxShadow: "0 0 8px rgba(200,162,78,.8)" }}
-            animate={{ y: [0, -900 - r(3) * 400], x: [0, (r(4) - 0.5) * 120], opacity: [0, 1, 1, 0] }}
-            transition={{ duration: 9 + r(5) * 9, repeat: Infinity, delay: r(6) * 10, ease: "linear" }}
+            key={`p${i}`}
+            className="absolute"
+            style={{
+              left: `${r(2) * 100}%`,
+              top: -40,
+              width: size,
+              height: size * 0.8,
+              background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), ${tones[i % 4]} 60%)`,
+              borderRadius: "80% 0 80% 0",
+              boxShadow: "0 2px 4px rgba(52,6,15,.18)",
+            }}
+            animate={{ y: [0, 1100 + r(3) * 300], x: [0, (r(4) - 0.5) * 260, (r(7) - 0.5) * 200], rotate: [0, 180 + r(5) * 540], opacity: [0, 1, 1, 0] }}
+            transition={{ duration: 12 + r(5) * 10, repeat: Infinity, delay: r(6) * 12, ease: "linear" }}
           />
         );
       })}
+      {Array.from({ length: sparkles }, (_, i) => {
+        const r = (n: number) => rand(i + 500, n);
+        return (
+          <motion.span
+            key={`s${i}`}
+            className="absolute text-[var(--wed-gold)]"
+            style={{ left: `${r(1) * 100}%`, top: `${r(2) * 100}%`, fontSize: 8 + r(3) * 12 }}
+            animate={{ opacity: [0, 1, 0], scale: [0.4, 1.2, 0.4], rotate: [0, 90] }}
+            transition={{ duration: 2.4 + r(4) * 2, repeat: Infinity, delay: r(5) * 6 }}
+          >
+            ✦
+          </motion.span>
+        );
+      })}
     </div>
+  );
+}
+
+/** The card's gold rule with a diamond in the middle, drawing out from the centre. */
+export function Divider({ className, light = false }: { className?: string; light?: boolean }) {
+  const line = light ? "bg-[var(--wed-gold-light)]" : "bg-[var(--wed-gold)]";
+  return (
+    <motion.div className={`flex items-center justify-center gap-3 ${className ?? ""}`} initial="hidden" whileInView="shown" viewport={{ once: true }} aria-hidden="true">
+      <motion.span className={`h-px w-24 origin-right ${line}`} variants={{ hidden: { scaleX: 0 }, shown: { scaleX: 1, transition: { duration: 0.9, ease } } }} />
+      <motion.span className={`h-2 w-2 rotate-45 ${line}`} variants={{ hidden: { scale: 0 }, shown: { scale: 1, rotate: 225, transition: { duration: 0.6, delay: 0.2 } } }} />
+      <motion.span className={`h-px w-24 origin-left ${line}`} variants={{ hidden: { scaleX: 0 }, shown: { scaleX: 1, transition: { duration: 0.9, ease } } }} />
+    </motion.div>
   );
 }
 
@@ -183,7 +261,7 @@ export function GoldDust({ count = 28 }: { count?: number }) {
 export function ScrollThread() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
-  return <motion.div className="fixed inset-x-0 top-0 z-40 h-1 origin-left bg-gradient-to-r from-[var(--wed-coral)] via-[var(--wed-gold)] to-[var(--wed-coral)]" style={{ scaleX }} />;
+  return <motion.div className="fixed inset-x-0 top-0 z-40 h-1 origin-left bg-gradient-to-r from-[var(--wed-wine)] via-[var(--wed-gold)] to-[var(--wed-peach)]" style={{ scaleX }} />;
 }
 
 /** Heading that wipes in from behind a band, letter by letter, when it scrolls into view. */
@@ -259,7 +337,7 @@ export function Bead({ className }: { className?: string }) {
       whileInView={{ scale: [0, 1.6, 1] }}
       viewport={{ once: true, margin: "-120px" }}
       transition={{ duration: 0.6, ease }}
-      style={{ boxShadow: "inset -2px -2px 3px rgba(0,0,0,.3), inset 1px 1px 2px rgba(255,255,255,.35), 0 0 16px rgba(216,67,47,.7)" }}
+      style={{ boxShadow: "inset -2px -2px 3px rgba(0,0,0,.3), inset 1px 1px 2px rgba(255,255,255,.35), 0 0 16px rgba(201,163,90,.8)" }}
       aria-hidden="true"
     />
   );
@@ -293,7 +371,7 @@ export function Ribbon({ items, reverse = false, className }: { items: string[];
             {row.map((t, i) => (
               <span key={i} className="inline-flex items-center">
                 <span className="px-6">{t}</span>
-                <span className="text-[var(--wed-coral)]">●</span>
+                <span className="text-[0.7em] text-[var(--wed-gold)]">✦</span>
               </span>
             ))}
           </span>
@@ -305,7 +383,7 @@ export function Ribbon({ items, reverse = false, className }: { items: string[];
 
 /* ---------- Celebration ---------- */
 
-/** Gold, coral and white confetti bursting out from the middle of the screen. */
+/** Gold, wine and blush confetti bursting out from the middle of the screen. */
 export function Confetti({ fire }: { fire: number }) {
   return (
     <AnimatePresence>
@@ -315,7 +393,7 @@ export function Confetti({ fire }: { fire: number }) {
             const r = (n: number) => rand(i + fire * 1000, n);
             const angle = r(1) * Math.PI * 2;
             const power = 250 + r(2) * 450;
-            const colors = ["var(--wed-gold)", "var(--wed-coral)", "#ffffff", "var(--wed-mist)"];
+            const colors = ["var(--wed-gold)", "var(--wed-wine)", "#ffffff", "var(--wed-peach)"];
             return (
               <motion.span
                 key={i}

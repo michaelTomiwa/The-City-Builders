@@ -53,7 +53,8 @@
   --color-foreground: var(--foreground);
   --font-display: var(--font-gloock);
   --font-sans: var(--font-hanken);
-  --font-wed-display: var(--font-bodoni), "Bodoni Moda", Georgia, serif;
+  --font-wed-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-wed-caps: var(--font-cinzel), "Cinzel", Georgia, serif;
   --font-wed-sans: var(--font-jost), "Jost", system-ui, sans-serif;
 }
 
@@ -372,20 +373,60 @@ form[data-sending] button:not([type="button"]):not([type="reset"]) {
 .rich-editor-page ul[data-type="taskList"] li > label { user-select: none; }
 .rich-editor-page ::selection { background: rgba(240, 180, 76, 0.35); }
 
-/* Wedding pages (/wedding/...): adire indigo, lace, champagne gold, coral bead. */
+/* Wedding pages (/wedding/...): royal wine, blush paper, antique gold, peach rose. */
 .wedding {
-  --wed-indigo: #1e2466;
-  --wed-deep: #12164a;
-  --wed-lace: #f7f6fc;
-  --wed-mist: #b9c4f0;
-  --wed-gold: #c8a24e;
-  --wed-coral: #d8432f;
-  font-family: var(--font-wed-sans);
-  background: var(--wed-lace);
-  color: var(--wed-indigo);
+  --wed-wine: #65132a;
+  --wed-deep: #34060f;
+  --wed-ink: #5a1426;
+  --wed-blush: #fbdcc3;
+  --wed-cream: #fff3e8;
+  --wed-gold: #c9a35a;
+  --wed-gold-light: #f3dca0;
+  --wed-peach: #f0a98a;
+  font-family: var(--font-wed-display);
+  font-weight: 500;
+  font-size: 1.125rem;
+  background: var(--wed-blush);
+  color: var(--wed-ink);
+  overflow-x: clip;
 }
-.wedding ::selection { background: var(--wed-gold); color: var(--wed-deep); }
+.wedding ::selection { background: var(--wed-wine); color: var(--wed-blush); }
 .wedding :focus-visible { outline: 2px solid var(--wed-gold); outline-offset: 3px; }
+
+/* Gold foil lettering. */
+.wed-foil {
+  background: linear-gradient(100deg, #9c7432 0%, #f3dca0 22%, #c9a35a 40%, #fff1c8 52%, #b48a3e 70%, #f3dca0 88%, #9c7432 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: wed-foil 6s linear infinite;
+}
+@keyframes wed-foil { to { background-position: -200% 0; } }
+
+/* Satin: deep folds of wine with a soft sheen. */
+.wed-satin {
+  background:
+    radial-gradient(120% 60% at 20% 0%, rgba(255, 190, 200, 0.16), transparent 60%),
+    repeating-linear-gradient(105deg, #3a0712 0px, #5b1124 70px, #7d1a33 120px, #5b1124 170px, #3a0712 240px),
+    #4a0b19;
+}
+/* Fine paper grain, like the card stock. */
+.wed-paper {
+  background-color: var(--wed-blush);
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.45), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(240, 169, 138, 0.25), transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.1 0 0 0 0 0.15 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* The card's double gold border. */
+.wed-frame { position: relative; }
+.wed-frame::before, .wed-frame::after { content: ""; position: absolute; pointer-events: none; border: 1px solid var(--wed-gold); }
+.wed-frame::before { inset: 10px; }
+.wed-frame::after { inset: 16px; opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) {
+  .wed-foil { animation: none; }
+}
 
 /* The bead strand strings itself, bead by bead. */
 @keyframes wed-bead { from { transform: scale(0); } 60% { transform: scale(1.5); } to { transform: scale(1); } }

@@ -486,3 +486,33 @@ export async function moderateWish(formData: FormData) {
   revalidatePath("/admin/weddings");
   revalidatePath("/wedding", "layout");
 }
+
+export async function moderateWeddingPhoto(formData: FormData) {
+  const { supabase } = await staff();
+  const id = text(formData, "id");
+  const action = text(formData, "action");
+  if (action === "delete") {
+    const { data } = await supabase.from("wedding_photos").select("path").eq("id", id).maybeSingle();
+    if (data?.path) await supabase.storage.from("wedding-pov").remove([data.path]);
+    check((await supabase.from("wedding_photos").delete().eq("id", id)).error);
+  } else check((await supabase.from("wedding_photos").update({ hidden: action === "hide" }).eq("id", id)).error);
+  revalidatePath("/admin/weddings");
+}
+
+export async function moderateWeddingSong(formData: FormData) {
+  const { supabase } = await staff();
+  const id = text(formData, "id");
+  const action = text(formData, "action");
+  if (action === "delete") check((await supabase.from("wedding_songs").delete().eq("id", id)).error);
+  else check((await supabase.from("wedding_songs").update({ hidden: action === "hide" }).eq("id", id)).error);
+  revalidatePath("/admin/weddings");
+}
+
+export async function deleteWeddingToast(formData: FormData) {
+  const { supabase } = await staff();
+  const id = text(formData, "id");
+  const { data } = await supabase.from("wedding_toasts").select("path").eq("id", id).maybeSingle();
+  if (data?.path) await supabase.storage.from("wedding-toasts").remove([data.path]);
+  check((await supabase.from("wedding_toasts").delete().eq("id", id)).error);
+  revalidatePath("/admin/weddings");
+}

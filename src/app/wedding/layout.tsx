@@ -1,8 +1,9 @@
-import { Bodoni_Moda, Jost } from "next/font/google";
+import { Cinzel, Cormorant_Garamond, Jost } from "next/font/google";
 
-const bodoni = Bodoni_Moda({ variable: "--font-bodoni", subsets: ["latin"], style: ["normal", "italic"], weight: ["400", "500", "600"] });
+const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", subsets: ["latin"], style: ["normal", "italic"], weight: ["400", "500", "600", "700"] });
+const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"] });
 const jost = Jost({ variable: "--font-jost", subsets: ["latin"], weight: ["400", "500"] });
 
 export default function WeddingLayout({ children }: LayoutProps<"/wedding">) {
-  return <div className={`wedding ${bodoni.variable} ${jost.variable} min-h-screen`}>{children}</div>;
+  return <div className={`wedding ${cormorant.variable} ${cinzel.variable} ${jost.variable} min-h-screen`}>{children}</div>;
 }

@@ -30,7 +30,7 @@ export function Countdown({ target, doneText }: { target: string; doneText: stri
 
   if (now === null) return <div className="h-[4.5rem]" aria-hidden="true" />;
   const p = parts(when, now);
-  if (p.done) return <p className="font-wed-display text-3xl italic text-[var(--wed-gold)] sm:text-4xl">{doneText}</p>;
+  if (p.done) return <p className="wed-foil font-wed-display text-4xl font-semibold italic sm:text-5xl">{doneText}</p>;
 
   const units: [number, string][] = [
     [p.days, p.days === 1 ? "day" : "days"],
@@ -41,9 +41,9 @@ export function Countdown({ target, doneText }: { target: string; doneText: stri
   return (
     <div className="flex items-end gap-5 sm:gap-8" role="timer" aria-label={`${p.days} days, ${p.hours} hours and ${p.minutes} minutes to go`}>
       {units.map(([n, label]) => (
-        <div key={label} className="flex flex-col">
-          <FlipNumber value={String(n).padStart(label.startsWith("day") ? 1 : 2, "0")} className="font-wed-display text-4xl tabular-nums leading-none text-[var(--wed-lace)] sm:text-6xl" />
-          <span className="mt-1.5 text-sm text-[var(--wed-mist)]">{label}</span>
+        <div key={label} className="flex flex-col items-center">
+          <FlipNumber value={String(n).padStart(label.startsWith("day") ? 1 : 2, "0")} className="font-wed-display text-5xl font-semibold tabular-nums leading-none text-[var(--wed-cream)] sm:text-6xl" />
+          <span className="mt-1.5 font-wed-caps text-[10px] tracking-[0.25em] text-[var(--wed-gold-light)]">{label.toUpperCase()}</span>
         </div>
       ))}
     </div>

@@ -13,7 +13,7 @@ export function CopyText({ text, label }: { text: string; label: string }) {
           setTimeout(() => setCopied(false), 2000);
         });
       }}
-      className="text-[var(--wed-gold)] underline decoration-1 underline-offset-4 hover:text-[var(--wed-lace)]"
+      className="text-[var(--wed-gold)] underline decoration-1 underline-offset-4 hover:text-[var(--wed-wine)]"
     >
       {copied ? "Copied" : label}
     </button>

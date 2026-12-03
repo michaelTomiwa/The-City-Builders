@@ -2,14 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { eventLabel, getWedding, googleCalendarLink, lagosIso, mapLink, weddingSlugs } from "@/lib/wedding";
+import { eventLabel, getWedding, googleCalendarLink, lagosIso, rideLinks, weddingSlugs } from "@/lib/wedding";
 import { absolute } from "@/lib/seo";
-import { Adire } from "@/components/wedding/adire";
 import { Countdown } from "@/components/wedding/countdown";
 import { RsvpForm } from "@/components/wedding/rsvp-form";
 import { Wishes, type Wish } from "@/components/wedding/wishes";
 import { CopyText } from "@/components/wedding/copy-text";
-import { Ampersand, Bead, Curtain, DriftingCloth, Enter, GoldDust, Ribbon, Rise, ScrollThread, Slide, SplitWord, Thread, Title, Unroll } from "@/components/wedding/motion";
+import { Itinerary, type Stop } from "@/components/wedding/itinerary";
+import { Lookbook } from "@/components/wedding/lookbook";
+import { StoryScroll } from "@/components/wedding/story-scroll";
+import { PovCamera } from "@/components/wedding/pov-camera";
+import { SongRequests, Toasts } from "@/components/wedding/party";
+import { Ampersand, Crown, Curtain, Divider, Enter, Florals, Petals, Ribbon, Rise, ScrollThread, SplitWord, Title } from "@/components/wedding/motion";
 
 export const revalidate = 60;
 
@@ -22,8 +26,8 @@ export async function generateMetadata({ params }: PageProps<"/wedding/[slug]">)
   if (!w) return {};
   const main = w.events.find((e) => e.id === w.mainEvent) ?? w.events[0];
   const d = eventLabel(main);
-  const title = `${w.groom} & ${w.bride}`;
-  const description = `${d.weekday} ${d.day} ${d.month} ${d.year}, ${w.city}. Celebrate with us, and let us know you're coming. ${w.hashtag}`;
+  const title = `${w.bride} & ${w.groom}`;
+  const description = `${d.weekday} ${d.day} ${d.month} ${d.year}, ${w.city}. Celebrate with us, and get your guest pass. ${w.hashtag}`;
   return {
     title: { absolute: `${title} · ${w.hashtag}` },
     description,
@@ -33,33 +37,26 @@ export async function generateMetadata({ params }: PageProps<"/wedding/[slug]">)
   };
 }
 
-function Beads({ count = 23, start = 0 }: { count?: number; start?: number }) {
+const h2 = "font-wed-display text-[clamp(2.8rem,8vw,5.5rem)] font-semibold italic leading-[0.95] text-[var(--wed-wine)]";
+const kicker = "font-wed-caps text-xs tracking-[0.4em] text-[var(--wed-gold)] sm:text-sm";
+const longDate = (iso: string) => new Date(iso).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Lagos" });
+
+function Heading({ kick, title, children, light = false }: { kick: string; title: string; children?: React.ReactNode; light?: boolean }) {
   return (
-    <div className="flex items-center justify-center gap-2 sm:gap-3" aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => {
-        const centre = Math.abs(i - (count - 1) / 2);
-        const big = centre === 0;
-        const gold = i % 4 === 0;
-        return (
-          <span
-            key={i}
-            className="wed-bead block rounded-full"
-            style={{
-              width: big ? 14 : gold ? 6 : 9,
-              height: big ? 14 : gold ? 6 : 9,
-              background: gold && !big ? "var(--wed-gold)" : "var(--wed-coral)",
-              boxShadow: "inset -2px -2px 3px rgba(0,0,0,.25), inset 1px 1px 2px rgba(255,255,255,.35)",
-              animationDelay: `${start + centre * 0.06}s`,
-            }}
-          />
-        );
-      })}
+    <div className="text-center">
+      <Rise>
+        <p className={kicker}>{kick}</p>
+      </Rise>
+      <Title className={`mt-3 ${h2} ${light ? "!text-[var(--wed-cream)]" : ""}`}>{title}</Title>
+      <Divider className="mt-5" light={light} />
+      {children && (
+        <Rise>
+          <div className={`mx-auto mt-5 max-w-xl text-xl leading-relaxed ${light ? "text-[var(--wed-cream)]/80" : "text-[var(--wed-ink)]/80"}`}>{children}</div>
+        </Rise>
+      )}
     </div>
   );
 }
-
-const h2 = "font-wed-display text-[clamp(2.6rem,7vw,4.8rem)] leading-[0.95]";
-const link = "underline decoration-[var(--wed-coral)] decoration-2 underline-offset-[6px] transition-colors hover:text-[var(--wed-coral)]";
 
 export default async function WeddingPage({ params }: PageProps<"/wedding/[slug]">) {
   const { slug } = await params;
@@ -72,198 +69,232 @@ export default async function WeddingPage({ params }: PageProps<"/wedding/[slug]
   const main = w.events.find((e) => e.id === w.mainEvent) ?? w.events[0];
   const mainDate = eventLabel(main);
   const rsvpBy = eventLabel({ ...main, date: w.rsvpBy });
-  const couple = `${w.groom} and ${w.bride}`;
-  const share = `You're invited! ${w.groom} & ${w.bride} are getting married on ${mainDate.weekday} ${mainDate.day} ${mainDate.month} in ${w.city}. Details and RSVP: ${absolute(`/wedding/${w.slug}`)} ${w.hashtag}`;
+  const couple = `${w.bride} and ${w.groom}`;
+  const passDate = `${mainDate.weekday} ${mainDate.day} ${mainDate.month} ${mainDate.year}`;
+  const share = `You're invited! ${w.bride} & ${w.groom} are getting married on ${mainDate.weekday} ${mainDate.day} ${mainDate.month} in ${w.city}. Details, RSVP and your guest pass: ${absolute(`/wedding/${w.slug}`)} ${w.hashtag}`;
   const hasBank = Boolean(w.gifts.accountNumber);
-  const ribbon = [`${w.groom} & ${w.bride}`, w.hashtag, `${mainDate.day} ${mainDate.month} ${mainDate.year}`, w.city];
+  const ribbon = [`${w.bride} & ${w.groom}`, w.hashtag, `${mainDate.day} ${mainDate.month} ${mainDate.year}`, w.city];
+  const stops: Stop[] = w.events.map((e) => {
+    const d = eventLabel(e);
+    return {
+      id: e.id,
+      short: e.short,
+      name: e.name,
+      weekday: d.weekday,
+      day: d.day,
+      month: d.month,
+      time: d.time,
+      venue: e.venue,
+      address: e.address,
+      dress: e.dress,
+      note: e.note,
+      start: Date.parse(lagosIso(e.date, e.start)),
+      end: Date.parse(lagosIso(e.date, e.end)),
+      links: { ...rideLinks(e), calendar: googleCalendarLink(w, e) },
+    };
+  });
+  const orderBy = w.asoebi.orderBy ? eventLabel({ ...main, date: w.asoebi.orderBy }) : null;
+  const camStamp = `'${mainDate.year.slice(2)} ${main.date.slice(5, 7)} ${main.date.slice(8, 10)}`;
 
   // The hero waits for the curtain to part.
-  const T = 2.4;
+  const T = 2.6;
 
   return (
     <>
       <Curtain monogram={w.monogram} />
       <ScrollThread />
 
-      {/* Hero */}
-      <header className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[var(--wed-deep)] text-[var(--wed-lace)]">
-        <DriftingCloth />
-        <div className="absolute inset-0 -z-[6]" style={{ background: "radial-gradient(ellipse 60% 55% at 50% 47%, rgba(18,22,74,.93) 0%, rgba(18,22,74,.7) 45%, rgba(18,22,74,0) 100%)" }} />
-        <GoldDust />
+      {/* Hero: blush card stock, the couple's roses, falling petals */}
+      <header className="wed-paper relative isolate flex min-h-[100svh] flex-col overflow-hidden">
+        <Florals delay={T - 0.4} />
+        <Petals />
+        <div className="absolute inset-3 -z-[2] border border-[var(--wed-gold)]/70 sm:inset-5" aria-hidden="true" />
+        <div className="absolute inset-[18px] -z-[2] border border-[var(--wed-gold)]/35 sm:inset-[30px]" aria-hidden="true" />
 
-        <Enter delay={T + 1.6} className="flex items-center justify-between px-5 py-5 sm:px-10">
-          <span className="font-wed-display text-lg italic text-[var(--wed-mist)]">{w.hashtag}</span>
-          <a href="#rsvp" className="border-b border-[var(--wed-gold)] pb-0.5 text-[var(--wed-lace)] transition-colors hover:text-[var(--wed-gold)]">
-            Reply to the invitation
-          </a>
-        </Enter>
-
-        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pb-16 pt-6 text-center">
-          <Enter delay={T} className="text-lg text-[var(--wed-mist)]">
-            Together with their families
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-end px-6 pb-16 pt-[30svh] text-center sm:justify-center sm:pt-16">
+          <Enter delay={T}>
+            <Crown className="mx-auto h-7 w-14 text-[var(--wed-gold)]" />
+            <p className="mt-4 font-wed-caps text-[11px] tracking-[0.45em] text-[var(--wed-ink)]/80 sm:text-sm">TOGETHER WITH THEIR FAMILIES</p>
           </Enter>
-          <h1 className="mt-4 font-wed-display font-medium leading-[0.86] tracking-[-0.02em]">
-            <SplitWord text={w.groom} delay={T + 0.15} className="relative z-10 block text-[clamp(3.6rem,15vw,11rem)]" />
-            <Ampersand delay={T + 0.7} className="relative z-0 -my-[0.12em] block text-[clamp(4.5rem,19vw,14rem)] font-normal italic leading-[0.8] text-[var(--wed-gold)] [text-shadow:0_0_60px_rgba(200,162,78,.45)]" />
-            <SplitWord text={w.bride} delay={T + 0.9} className="relative z-10 block text-[clamp(3.6rem,15vw,11rem)]" />
+          <h1 className="mt-5 font-wed-display font-semibold italic leading-[0.85] text-[var(--wed-wine)]">
+            <SplitWord text={w.bride} delay={T + 0.15} className="relative z-10 block text-[clamp(3.8rem,16vw,10rem)] [text-shadow:0_2px_0_rgba(255,243,232,.8)]" />
+            <Ampersand delay={T + 0.7} innerClassName="wed-foil px-2" className="relative z-0 -my-[0.05em] block text-[clamp(3.6rem,14vw,8.5rem)] font-medium leading-[0.9]" />
+            <SplitWord text={w.groom} delay={T + 0.9} className="relative z-10 block text-[clamp(3.8rem,16vw,10rem)] [text-shadow:0_2px_0_rgba(255,243,232,.8)]" />
           </h1>
-          <Enter delay={T + 1.5} className="mt-8">
-            <p className="font-wed-display text-2xl italic sm:text-3xl">
+          <Enter delay={T + 1.5} className="mt-7">
+            <Divider />
+            <p className="mt-5 font-wed-display text-3xl italic text-[var(--wed-wine)] sm:text-4xl">
               {mainDate.weekday}, {mainDate.day} {mainDate.month} {mainDate.year}
             </p>
-            <p className="mt-1 text-lg text-[var(--wed-mist)]">{w.city}, Nigeria</p>
+            <p className="mt-2 font-wed-caps text-xs tracking-[0.4em] text-[var(--wed-ink)]/75 sm:text-sm">{w.city.toUpperCase()}, NIGERIA</p>
           </Enter>
-          <Enter delay={T + 1.8} className="mt-10">
-            <Countdown target={lagosIso(main.date, main.start)} doneText={`Mr & Mrs ${w.groomFull.split(" ")[0]}`} />
+          <Enter delay={T + 1.8} className="mt-9 w-full max-w-lg">
+            <div className="wed-satin relative rounded-full border-2 border-[var(--wed-gold)] px-6 py-4 shadow-[0_20px_50px_-20px_rgba(52,6,15,.8)] sm:px-10">
+              <div className="flex justify-center">
+                <Countdown target={lagosIso(main.date, main.start)} doneText={`Mr & Mrs ${w.groomFull.split(" ")[0]}`} />
+              </div>
+            </div>
           </Enter>
-        </div>
-
-        <div className="pb-8">
-          <Beads start={T + 1.9} />
+          <Enter delay={T + 2.1} className="mt-8 flex flex-wrap justify-center gap-3 font-wed-sans">
+            <a href="#rsvp" className="inline-flex h-12 items-center rounded-full bg-[var(--wed-wine)] px-7 font-medium text-[var(--wed-cream)] shadow-[0_10px_30px_-10px_rgba(52,6,15,.8)] transition hover:-translate-y-0.5 hover:bg-[var(--wed-deep)]">
+              RSVP &amp; get your pass
+            </a>
+            <a href="#celebrations" className="inline-flex h-12 items-center rounded-full border border-[var(--wed-wine)]/40 px-7 text-[var(--wed-wine)] transition hover:border-[var(--wed-wine)]">
+              See the day
+            </a>
+          </Enter>
         </div>
       </header>
 
-      <Ribbon items={ribbon} className="border-y border-[var(--wed-gold)]/40 bg-[var(--wed-gold)] py-3 font-wed-display text-xl italic text-[var(--wed-deep)] sm:text-2xl" />
+      <Ribbon items={ribbon} className="wed-satin border-y-2 border-[var(--wed-gold)] py-3.5 font-wed-display text-2xl italic text-[var(--wed-gold-light)] sm:text-3xl" />
 
-      {/* Welcome */}
-      <section className="mx-auto max-w-3xl px-5 py-24 sm:py-32">
-        <Rise>
-          <blockquote>
-            <p className="font-wed-display text-[clamp(2.2rem,6vw,3.8rem)] italic leading-[1.08]">“{w.verse.text}”</p>
-            <footer className="mt-4 text-lg text-[var(--wed-indigo)]/60">{w.verse.ref}</footer>
-          </blockquote>
-        </Rise>
-        <Rise delay={0.15}>
-          <p className="mt-12 max-w-xl text-xl leading-[1.7]">{w.welcome}</p>
-          <p className="mt-6 font-wed-display text-2xl italic">
-            {w.groomFull} &amp; {w.brideFull}
+      {/* Welcome, written like the card */}
+      <section className="wed-paper px-5 py-24 sm:py-32">
+        <Rise className="wed-frame mx-auto max-w-3xl bg-[var(--wed-cream)]/70 px-7 py-16 text-center shadow-[0_40px_80px_-40px_rgba(52,6,15,.45)] sm:px-16">
+          <p className="font-wed-display text-2xl italic text-[var(--wed-ink)]/80">Our dear family &amp; friends,</p>
+          <p className="mt-6 font-wed-display text-[clamp(2.2rem,6vw,3.6rem)] font-semibold italic leading-[1.05] text-[var(--wed-wine)]">“{w.verse.text}”</p>
+          <p className="mt-3 font-wed-caps text-xs tracking-[0.35em] text-[var(--wed-gold)]">{w.verse.ref.toUpperCase()}</p>
+          <Divider className="mt-8" />
+          <p className="mx-auto mt-8 max-w-xl text-2xl leading-[1.55]">{w.welcome}</p>
+          <p className="mt-10 font-wed-display text-xl italic text-[var(--wed-ink)]/80">With love from,</p>
+          <p className="mt-1 font-wed-caps text-3xl tracking-[0.2em] text-[var(--wed-wine)] sm:text-4xl">
+            {w.brideCalled.toUpperCase()} &amp; {w.groom.toUpperCase()}
           </p>
         </Rise>
       </section>
 
-      {/* The celebrations, in order */}
-      <section className="overflow-hidden border-t border-[var(--wed-indigo)]/15">
-        <div className="mx-auto max-w-5xl px-5 py-20 sm:py-28">
-          <Title className={h2}>The celebrations</Title>
-          <ol className="mt-12">
-            {w.events.map((e, i) => {
-              const d = eventLabel(e);
-              return (
-                <Slide key={e.id} from={i % 2 ? "right" : "left"} className="group grid gap-x-10 gap-y-4 border-t border-[var(--wed-indigo)]/15 py-10 sm:grid-cols-[9rem_minmax(0,1fr)]">
-                  <div className="flex items-baseline gap-3 sm:block">
-                    <span className="inline-block font-wed-display text-6xl leading-none transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 group-hover:text-[var(--wed-coral)] sm:text-8xl">{d.day}</span>
-                    <span className="block text-lg text-[var(--wed-indigo)]/60 sm:mt-2">
-                      {d.weekday}
-                      <br className="hidden sm:block" /> {d.month}
-                    </span>
-                  </div>
-                  <div>
-                    <h3 className="font-wed-display text-3xl sm:text-4xl">{e.name}</h3>
-                    <p className="mt-2 text-lg">{d.time}</p>
-                    <p className="text-lg">
-                      {e.venue}
-                      {e.address && e.address !== e.venue ? `, ${e.address}` : ""}
-                    </p>
-                    {e.note && <p className="mt-3 max-w-lg leading-relaxed text-[var(--wed-indigo)]/70">{e.note}</p>}
-                    <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-                      <a href={mapLink(e)} target="_blank" rel="noopener noreferrer" className={link}>
-                        Get directions
-                      </a>
-                      <a href={googleCalendarLink(w, e)} target="_blank" rel="noopener noreferrer" className={link}>
-                        Add to Google Calendar
-                      </a>
-                    </p>
-                  </div>
-                </Slide>
-              );
-            })}
-          </ol>
-          <Rise className="border-t border-[var(--wed-indigo)]/15 pt-8 text-[var(--wed-indigo)]/70">
+      {/* The day: tabs, live status, directions and rides */}
+      <section id="celebrations" className="relative scroll-mt-4 bg-[var(--wed-cream)] px-5 py-24 sm:py-32">
+        <div className="mx-auto max-w-4xl">
+          <Heading kick="THE CELEBRATIONS" title="Where to be, and when">
+            Tap a day. One tap gets you directions, an Uber or a Bolt to the door.
+          </Heading>
+          <Rise className="mt-12">
+            <Itinerary stops={stops} />
+          </Rise>
+          <Rise className="mt-6 text-center font-wed-sans text-sm text-[var(--wed-ink)]/70">
             On an iPhone or using Outlook?{" "}
-            <a href={`/wedding/${w.slug}/calendar.ics`} className={`text-[var(--wed-indigo)] ${link}`}>
+            <a href={`/wedding/${w.slug}/calendar.ics`} className="text-[var(--wed-wine)] underline decoration-[var(--wed-gold)] underline-offset-4">
               Save every date to your calendar
             </a>
           </Rise>
         </div>
       </section>
 
-      {/* Our story */}
-      <section className="relative isolate overflow-hidden bg-[var(--wed-indigo)] text-[var(--wed-lace)]">
-        <Adire id="story" className="absolute inset-y-0 right-0 -z-10 w-1/3 max-sm:hidden" opacity={0.16} />
-        <div className="mx-auto max-w-5xl px-5 py-20 sm:py-28">
-          <Title className={h2}>How we got here</Title>
-          <Thread className="mt-14 max-w-2xl pl-10">
-            {w.story.map((s, i) => (
-              <li key={s.title} className="relative pb-14 last:pb-0">
-                <Bead className="absolute -left-[2.85rem] top-1.5 block h-3.5 w-3.5 rounded-full bg-[var(--wed-coral)]" />
-                <Rise delay={0.05 * i}>
-                  <p className="text-[var(--wed-gold)]">{s.when}</p>
-                  <h3 className="mt-1 font-wed-display text-3xl sm:text-4xl">{s.title}</h3>
-                  <p className="mt-2 text-lg leading-relaxed text-[var(--wed-mist)]">{s.text}</p>
-                </Rise>
-              </li>
-            ))}
-          </Thread>
+      {/* How we met */}
+      <section className="wed-paper relative">
+        <div className="px-5 pt-24 sm:pt-32">
+          <Heading kick="OUR STORY" title="How we got here">
+            Scroll slowly. Follow the pin.
+          </Heading>
         </div>
+        <StoryScroll chapters={w.story} groom={w.groom} bride={w.brideCalled} />
       </section>
 
-      {/* Colours of the day */}
-      <section className="mx-auto max-w-5xl px-5 py-20 sm:py-28">
-        <Title className={h2}>Colours of the day</Title>
-        <Rise>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-[var(--wed-indigo)]/75">{w.dressNote}</p>
-        </Rise>
-        <ul className="mt-12 grid grid-cols-3 gap-3 sm:gap-6">
-          {w.colours.map((c, i) => (
-            <li key={c.name}>
-              <Unroll delay={i * 0.18} className="relative h-56 overflow-hidden shadow-[0_20px_50px_-20px_rgba(18,22,74,.5)] sm:h-80" style={{ background: c.hex }}>
-                <Adire id={`swatch-${i}`} className="absolute inset-0" ink="#ffffff" opacity={0.2} />
-              </Unroll>
-              <p className="mt-3 font-wed-display text-xl leading-tight sm:text-2xl">{c.name}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <Ribbon items={ribbon} reverse className="bg-[var(--wed-coral)] py-3 font-wed-display text-xl italic text-[var(--wed-lace)] sm:text-2xl" />
-
-      {/* RSVP */}
-      <section id="rsvp" className="relative isolate scroll-mt-4 overflow-hidden bg-[var(--wed-deep)] text-[var(--wed-lace)]">
-        <Adire id="rsvp" className="absolute inset-0 -z-10" opacity={0.08} />
-        <div className="mx-auto grid max-w-5xl gap-12 px-5 py-20 sm:py-28 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-20">
-          <div>
-            <Title className={h2}>Will you celebrate with us?</Title>
-            <Rise>
-              <p className="mt-5 text-lg leading-relaxed text-[var(--wed-mist)]">
-                Please reply by {rsvpBy.weekday}, {rsvpBy.day} {rsvpBy.month}, so the families can plan seats and food.
-              </p>
-            </Rise>
-          </div>
-          <Rise delay={0.15}>
-            <RsvpForm wedding={w.slug} events={w.events.map(({ id, name }) => ({ id, name }))} couple={couple} />
+      {/* Aso-ebi */}
+      <section className="relative bg-[var(--wed-cream)] px-5 py-24 sm:py-32">
+        <div className="mx-auto max-w-6xl">
+          <Heading kick="ASO-EBI & DRESS CODE" title="Dress the part">
+            {w.asoebi.note}
+          </Heading>
+          <ul className="mx-auto mt-10 flex max-w-xl justify-center gap-3 sm:gap-5" aria-label="Colours of the day">
+            {w.colours.map((c, i) => (
+              <Rise key={c.name} delay={i * 0.08} className="flex flex-col items-center">
+                <span className="h-14 w-14 rounded-full border-4 border-[var(--wed-cream)] shadow-[0_8px_20px_-6px_rgba(52,6,15,.45)] ring-1 ring-[var(--wed-gold)] sm:h-20 sm:w-20" style={{ background: c.hex }} />
+                <span className="mt-2 text-center font-wed-sans text-xs text-[var(--wed-ink)]/75 sm:text-sm">{c.name}</span>
+              </Rise>
+            ))}
+          </ul>
+          <Rise className="mt-14">
+            <Lookbook fabrics={w.asoebi.fabrics} whatsapp={w.asoebi.whatsapp} paystack={w.asoebi.paystack} orderBy={orderBy ? `${orderBy.weekday} ${orderBy.day} ${orderBy.month}` : undefined} couple={`${w.bride} & ${w.groom}`} />
           </Rise>
         </div>
       </section>
 
+      <Ribbon items={ribbon} reverse className="border-y-2 border-[var(--wed-wine)] bg-gradient-to-r from-[var(--wed-gold)] via-[var(--wed-gold-light)] to-[var(--wed-gold)] py-3.5 font-wed-display text-2xl font-semibold italic text-[var(--wed-wine)] sm:text-3xl" />
+
+      {/* RSVP and the pass */}
+      <section id="rsvp" className="wed-satin relative isolate scroll-mt-4 overflow-hidden text-[var(--wed-cream)]">
+        <Petals count={10} sparkles={14} className="absolute inset-0 -z-10 opacity-70" />
+        <div className="mx-auto grid max-w-5xl gap-12 px-5 py-24 sm:py-32 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-20">
+          <div>
+            <Rise>
+              <p className="font-wed-caps text-xs tracking-[0.4em] text-[var(--wed-gold-light)]">RSVP</p>
+            </Rise>
+            <Title className="mt-3 font-wed-display text-[clamp(2.8rem,8vw,5rem)] font-semibold italic leading-[0.95] text-[var(--wed-cream)]">Will you celebrate with us?</Title>
+            <Rise>
+              <p className="mt-5 text-xl leading-relaxed text-[var(--wed-cream)]/80">
+                Please reply by {rsvpBy.weekday}, {rsvpBy.day} {rsvpBy.month}. Say yes and you get a VIP pass with your own QR code, your seat and how many it admits.
+              </p>
+              <p className="mt-4 font-wed-sans text-sm text-[var(--wed-gold-light)]/80">Entry to the reception is by pass only.</p>
+            </Rise>
+          </div>
+          <Rise delay={0.15}>
+            <RsvpForm wedding={w.slug} events={w.events.map(({ id, name }) => ({ id, name }))} couple={`${w.bride} & ${w.groom}`} date={passDate} hashtag={w.hashtag} />
+          </Rise>
+        </div>
+      </section>
+
+      {/* Songs and toasts */}
+      <section className="wed-paper px-5 py-24 sm:py-32">
+        <div className="mx-auto max-w-6xl">
+          <Heading kick="THE RECEPTION" title="Fill the dance floor">
+            Add the songs you promise to dance to and vote up the bangers. The DJ plays the top of the list. Then record a toast the couple can replay on every anniversary.
+          </Heading>
+          <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+            <Rise>
+              <h3 className="mb-5 font-wed-display text-3xl font-semibold italic text-[var(--wed-wine)]">The request line</h3>
+              <SongRequests wedding={w.slug} perGuest={w.songsPerGuest} />
+            </Rise>
+            <Rise delay={0.12}>
+              <h3 className="mb-5 font-wed-display text-3xl font-semibold italic text-[var(--wed-wine)]">Raise a toast</h3>
+              <Toasts wedding={w.slug} couple={`${w.brideCalled} & ${w.groom}`} />
+            </Rise>
+          </div>
+        </div>
+      </section>
+
+      {/* The disposable camera */}
+      <section className="bg-[var(--wed-cream)] px-5 py-24 sm:py-32">
+        <div className="mx-auto max-w-6xl">
+          <Heading kick="POV CAMERA" title="Shoot the night">
+            Your phone becomes a disposable camera: {w.camera.shots} shots, a film look, no app. Catch what the photographer misses.
+          </Heading>
+          <div className="mt-14">
+            <PovCamera
+              wedding={w.slug}
+              shots={w.camera.shots}
+              opens={w.camera.opens}
+              reveal={w.camera.reveal}
+              stamp={camStamp}
+              opensLabel={`on ${longDate(w.camera.opens)}`}
+              revealLabel={w.camera.reveal === "live" ? "now" : `at ${longDate(w.camera.reveal)}`}
+            />
+          </div>
+        </div>
+      </section>
+
       {/* Wishes */}
-      <section className="mx-auto max-w-5xl px-5 py-20 sm:py-28">
-        <Title className={h2}>Pray over them</Title>
-        <Rise>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-[var(--wed-indigo)]/75">Leave a prayer or a word for {couple}. They&apos;ll read every one.</p>
-        </Rise>
-        <div className="mt-12">
-          <Wishes wedding={w.slug} initial={wishes} />
+      <section className="wed-paper px-5 py-24 sm:py-32">
+        <div className="mx-auto max-w-5xl">
+          <Heading kick="PRAYERS & WISHES" title="Pray over them">
+            Leave a prayer or a word for {couple}. They&apos;ll read every one.
+          </Heading>
+          <div className="mt-14">
+            <Wishes wedding={w.slug} initial={wishes} />
+          </div>
         </div>
       </section>
 
       {/* Gifts and questions */}
-      <section className="border-t border-[var(--wed-indigo)]/15">
+      <section className="bg-[var(--wed-cream)]">
         <div className="mx-auto grid max-w-5xl gap-14 px-5 py-20 sm:grid-cols-2 sm:py-28">
           <Rise>
-            <h2 className="font-wed-display text-4xl">Gifts</h2>
-            <p className="mt-4 text-lg leading-relaxed text-[var(--wed-indigo)]/80">{w.gifts.note}</p>
+            <p className={kicker}>GIFTS</p>
+            <h2 className="mt-2 font-wed-display text-5xl font-semibold italic text-[var(--wed-wine)]">Bless the home</h2>
+            <p className="mt-4 text-xl leading-relaxed text-[var(--wed-ink)]/85">{w.gifts.note}</p>
             {hasBank ? (
-              <dl className="mt-6 space-y-1 text-lg">
+              <dl className="mt-6 space-y-1 text-xl">
                 <div>
                   <dt className="sr-only">Bank</dt>
                   <dd>{w.gifts.bank}</dd>
@@ -274,57 +305,56 @@ export default async function WeddingPage({ params }: PageProps<"/wedding/[slug]
                 </div>
                 <div className="flex flex-wrap items-baseline gap-4">
                   <dt className="sr-only">Account number</dt>
-                  <dd className="font-wed-display text-3xl tabular-nums">{w.gifts.accountNumber}</dd>
-                  <span className="[&_button]:text-[var(--wed-coral)] [&_button:hover]:text-[var(--wed-indigo)]">
-                    <CopyText text={w.gifts.accountNumber} label="Copy number" />
-                  </span>
+                  <dd className="font-wed-display text-4xl font-semibold tabular-nums text-[var(--wed-wine)]">{w.gifts.accountNumber}</dd>
+                  <CopyText text={w.gifts.accountNumber} label="Copy number" />
                 </div>
               </dl>
             ) : (
-              <p className="mt-6 italic text-[var(--wed-indigo)]/60">Account details will be shared here soon.</p>
+              <p className="mt-6 italic text-[var(--wed-ink)]/60">Account details will be shared here soon.</p>
             )}
           </Rise>
           <Rise delay={0.12}>
-            <h2 className="font-wed-display text-4xl">Questions</h2>
+            <p className={kicker}>QUESTIONS</p>
+            <h2 className="mt-2 font-wed-display text-5xl font-semibold italic text-[var(--wed-wine)]">Ask the family</h2>
             {w.contact.length ? (
-              <ul className="mt-4 space-y-3 text-lg">
+              <ul className="mt-4 space-y-3 text-xl">
                 {w.contact.map((c) => (
                   <li key={c.phone}>
                     {c.name}
                     <br />
-                    <a href={`https://wa.me/${c.phone.replace(/\D/g, "")}`} className={link}>
+                    <a href={`https://wa.me/${c.phone.replace(/\D/g, "")}`} className="text-[var(--wed-wine)] underline decoration-[var(--wed-gold)] underline-offset-4">
                       {c.phone} on WhatsApp
                     </a>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-4 text-lg leading-relaxed text-[var(--wed-indigo)]/80">Ask the families, or send your question with your reply above.</p>
+              <p className="mt-4 text-xl leading-relaxed text-[var(--wed-ink)]/85">Ask the families, or send your question with your reply above.</p>
             )}
           </Rise>
         </div>
       </section>
 
-      <footer className="relative isolate overflow-hidden bg-[var(--wed-deep)] text-center text-[var(--wed-lace)]">
-        <Adire id="foot" className="absolute inset-0 -z-10" opacity={0.12} />
-        <div className="mx-auto max-w-4xl px-5 py-24">
+      <footer className="wed-satin relative isolate overflow-hidden text-center text-[var(--wed-cream)]">
+        <Petals count={10} sparkles={20} className="absolute inset-0 -z-10" />
+        <div className="mx-auto max-w-4xl px-5 py-28">
           <Rise>
-            <Beads count={11} />
+            <Crown className="mx-auto h-8 w-16 text-[var(--wed-gold)]" />
           </Rise>
-          <Title className="mt-10 break-words font-wed-display text-[clamp(2.6rem,10vw,6rem)] italic leading-none text-[var(--wed-gold)]">{w.hashtag}</Title>
+          <Title className="wed-foil mt-8 font-wed-display text-[clamp(1.9rem,7.4vw,4.4rem)] font-semibold italic leading-tight">{w.hashtag}</Title>
           <Rise>
-            <p className="mt-6 text-lg text-[var(--wed-mist)]">Use it on every photo, so the couple can find them all.</p>
+            <p className="mt-6 text-xl text-[var(--wed-cream)]/80">Use it on every photo, so the couple can find them all.</p>
             <a
               href={`https://wa.me/?text=${encodeURIComponent(share)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-10 inline-flex h-14 items-center bg-[var(--wed-lace)] px-8 text-lg font-medium text-[var(--wed-indigo)] transition-all duration-300 hover:-translate-y-1 hover:bg-[var(--wed-gold)] hover:shadow-[0_12px_40px_rgba(200,162,78,.45)]"
+              className="mt-10 inline-flex h-14 items-center rounded-full border border-[var(--wed-gold)] bg-[var(--wed-cream)] px-8 font-wed-sans text-lg font-medium text-[var(--wed-wine)] transition-all duration-300 hover:-translate-y-1 hover:bg-[var(--wed-gold-light)] hover:shadow-[0_12px_40px_rgba(243,220,160,.45)]"
             >
               Send the invitation on WhatsApp
             </a>
-            <p className="mt-16 text-[var(--wed-mist)]">
+            <p className="mt-16 font-wed-sans text-sm text-[var(--wed-cream)]/70">
               Hosted with love by{" "}
-              <Link href="/" className="text-[var(--wed-lace)] underline decoration-[var(--wed-gold)] underline-offset-4">
+              <Link href="/" className="text-[var(--wed-cream)] underline decoration-[var(--wed-gold)] underline-offset-4">
                 The City Builders
               </Link>
             </p>

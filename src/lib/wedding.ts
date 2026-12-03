@@ -9,11 +9,38 @@
 export type WeddingEvent = {
   id: string;
   name: string;
+  short: string; // the tab label: "Engagement", "Church", "Reception"
   date: string; // YYYY-MM-DD
   start: string; // HH:MM, Lagos time
   end: string;
   venue: string;
   address: string;
+  /** Exact pin for the map and ride buttons. Without it they search by venue name. */
+  lat?: number;
+  lng?: number;
+  dress?: string;
+  note?: string;
+};
+
+/** One stop on the "how we met" journey: a pin on the map and the chat that happened there. */
+export type Chapter = {
+  when: string;
+  place: string;
+  x: number; // where the pin sits on the map, 0 to 100 across
+  y: number; // 0 to 100 down
+  title: string;
+  text: string;
+  chat: { from: "him" | "her"; text: string; time?: string }[];
+  voiceNote?: { src: string; label: string; seconds: number };
+};
+
+export type Fabric = {
+  id: string;
+  for: string; // who wears it
+  name: string;
+  texture: "lace" | "damask" | "satin";
+  shades: { name: string; hex: string }[];
+  price?: string;
   note?: string;
 };
 
@@ -23,6 +50,7 @@ export type Wedding = {
   bride: string;
   groomFull: string;
   brideFull: string;
+  brideCalled: string; // what friends call her: "Mide"
   family: string; // "The Daramolas"
   monogram: string; // on the seal that opens the page
   hashtag: string;
@@ -32,9 +60,17 @@ export type Wedding = {
   rsvpBy: string; // YYYY-MM-DD
   mainEvent: string; // id of the event the countdown counts to
   events: WeddingEvent[];
-  story: { when: string; title: string; text: string }[];
+  story: Chapter[];
   colours: { name: string; hex: string }[];
-  dressNote: string;
+  asoebi: {
+    note: string;
+    fabrics: Fabric[];
+    whatsapp: string; // who takes aso-ebi orders, e.g. "+234 803 000 0000"
+    paystack: string; // a Paystack payment page link, e.g. "https://paystack.com/pay/daramolas27"
+    orderBy?: string; // YYYY-MM-DD
+  };
+  camera: { shots: number; opens: string; reveal: "live" | string }; // reveal: "live" or an ISO time the gallery unlocks
+  songsPerGuest: number;
   gifts: { note: string; bank: string; accountName: string; accountNumber: string };
   contact: { name: string; phone: string }[];
 };
@@ -43,63 +79,161 @@ const weddings: Record<string, Wedding> = {
   "olalekan-and-christiana": {
     slug: "olalekan-and-christiana",
     groom: "Olalekan",
-    bride: "Christiana",
+    bride: "Ayomide",
     groomFull: "Daramola Olalekan",
     brideFull: "Ayomide Christiana",
+    brideCalled: "Mide",
     family: "The Daramolas",
-    monogram: "O&C",
-    hashtag: "#TheDaramolas26",
+    monogram: "A&O",
+    hashtag: "#BecomingTheDaramolas27",
     city: "Lagos",
     verse: { text: "A threefold cord is not quickly broken.", ref: "Ecclesiastes 4:12" },
     welcome:
       "Two lives, one cord, and God in the middle of it. Together with our families, we would love you to witness the day we become one, and to celebrate with us after.",
-    rsvpBy: "2026-12-05", // PLACEHOLDER
+    rsvpBy: "2027-11-20", // PLACEHOLDER
     mainEvent: "wedding",
     events: [
       {
         id: "engagement",
         name: "Traditional engagement",
-        date: "2026-12-18", // PLACEHOLDER
+        short: "Engagement",
+        date: "2027-12-17", // PLACEHOLDER
         start: "11:00",
         end: "16:00",
         venue: "Venue to be confirmed", // PLACEHOLDER
         address: "Lagos",
+        dress: "Aso-oke and gele in the family colours",
         note: "Families meet, the bride is presented, and the dancing starts.",
       },
       {
         id: "wedding",
-        name: "Wedding service",
-        date: "2026-12-19", // PLACEHOLDER
+        name: "Church service",
+        short: "Church",
+        date: "2027-12-18", // PLACEHOLDER
         start: "10:00",
         end: "12:30",
-        venue: "The City Builders", // PLACEHOLDER
+        venue: "The City Builders", // PLACEHOLDER: add lat and lng for exact pins
         address: "Lagos",
-        note: "Vows, prayer and the blessing of the marriage.",
+        dress: "Formal: wine, blush and gold welcome",
+        note: "Vows, prayer and the blessing of the marriage. Please be seated by 9:45.",
       },
       {
         id: "reception",
         name: "Reception",
-        date: "2026-12-19", // PLACEHOLDER
+        short: "Reception",
+        date: "2027-12-18", // PLACEHOLDER
         start: "14:00",
         end: "19:00",
         venue: "Venue to be confirmed", // PLACEHOLDER
         address: "Lagos",
-        note: "Food, music, toasts and the first dance.",
+        dress: "Your aso-ebi",
+        note: "Food, music, toasts and the first dance. Bring your pass.",
       },
     ],
+    // PLACEHOLDER: the couple's own story, chats and voice notes.
     story: [
-      // PLACEHOLDER: the couple's own story
-      { when: "The first hello", title: "Where it started", text: "A conversation that was meant to last five minutes and ran for two hours." },
-      { when: "Friendship", title: "Becoming best friends", text: "Prayer, long calls, honest questions, and learning each other's hearts." },
-      { when: "The question", title: "She said yes", text: "He asked, she cried, and both families started planning." },
-      { when: "December 2026", title: "Forever begins", text: "Before God, family and friends, two become one." },
+      {
+        when: "The first hello",
+        place: "Lagos",
+        x: 22,
+        y: 70,
+        title: "One message",
+        text: "A conversation that was meant to last five minutes and ran for two hours.",
+        chat: [
+          { from: "him", text: "Hi Ayomide, I really enjoyed your contribution in fellowship today 😊", time: "9:12 PM" },
+          { from: "her", text: "Aww thank you! Who is this please? 😅", time: "9:20 PM" },
+          { from: "him", text: "Olalekan. Third row, blue shirt.", time: "9:21 PM" },
+        ],
+      },
+      {
+        when: "Friendship",
+        place: "Ibadan",
+        x: 40,
+        y: 46,
+        title: "Long calls and road trips",
+        text: "Prayer, long calls, honest questions, and learning each other's hearts.",
+        chat: [
+          { from: "her", text: "Are you still awake? I can't stop thinking about what the pastor said", time: "11:48 PM" },
+          { from: "him", text: "Same. Call me? Let's pray about it", time: "11:49 PM" },
+        ],
+      },
+      {
+        when: "The question",
+        place: "Abuja",
+        x: 66,
+        y: 24,
+        title: "She said yes",
+        text: "He asked, she cried, and both families started planning.",
+        chat: [
+          { from: "her", text: "OLALEKAN 😭😭😭💍", time: "7:03 PM" },
+          { from: "him", text: "Is that a yes? 😂", time: "7:03 PM" },
+          { from: "her", text: "YES. A thousand times yes ❤️", time: "7:04 PM" },
+        ],
+        voiceNote: { src: "", label: "Her reaction", seconds: 12 }, // PLACEHOLDER: a link to the real voice note
+      },
+      {
+        when: "December 2027",
+        place: "Lagos",
+        x: 24,
+        y: 74,
+        title: "Forever begins",
+        text: "Before God, family and friends, two become one.",
+        chat: [{ from: "him", text: "See you at the altar, Mrs Daramola 💒", time: "6:00 AM" }],
+      },
     ],
     colours: [
-      { name: "Adire indigo", hex: "#1E2466" },
-      { name: "Champagne gold", hex: "#C8A24E" },
-      { name: "Coral bead", hex: "#D8432F" },
+      { name: "Royal wine", hex: "#65132A" },
+      { name: "Blush", hex: "#F6D2B8" },
+      { name: "Antique gold", hex: "#C9A35A" },
+      { name: "Peach rose", hex: "#F0A98A" },
     ],
-    dressNote: "Wear the colours of the day. Aso-ebi details are with the families; ask on the numbers below.",
+    asoebi: {
+      note: "Wear the colours of the day. Pick your group, see the fabric, then order straight from the family.",
+      fabrics: [
+        // PLACEHOLDER: real fabrics and prices
+        {
+          id: "family",
+          for: "Families of the couple",
+          name: "Wine damask & gold gele",
+          texture: "damask",
+          shades: [
+            { name: "Royal wine", hex: "#65132A" },
+            { name: "Antique gold", hex: "#C9A35A" },
+          ],
+          price: "Price to be confirmed",
+          note: "Aso-oke gele included.",
+        },
+        {
+          id: "friends",
+          for: "Friends of the couple",
+          name: "Blush French lace",
+          texture: "lace",
+          shades: [
+            { name: "Blush", hex: "#F3C9AE" },
+            { name: "Peach rose", hex: "#F0A98A" },
+          ],
+          price: "Price to be confirmed",
+          note: "Pair with gold accessories.",
+        },
+        {
+          id: "church",
+          for: "Church family",
+          name: "Satin in wine or gold",
+          texture: "satin",
+          shades: [
+            { name: "Royal wine", hex: "#7A1733" },
+            { name: "Antique gold", hex: "#C9A35A" },
+            { name: "Blush", hex: "#F3C9AE" },
+          ],
+          price: "Price to be confirmed",
+        },
+      ],
+      whatsapp: "", // PLACEHOLDER
+      paystack: "", // PLACEHOLDER
+      orderBy: "2027-10-31", // PLACEHOLDER
+    },
+    camera: { shots: 15, opens: "2027-12-17T00:00:00+01:00", reveal: "2027-12-19T09:00:00+01:00" },
+    songsPerGuest: 3,
     gifts: {
       note: "Your presence and your prayers are the gift we want most. If you would like to bless us further, you can send a gift here.",
       bank: "", // PLACEHOLDER
@@ -140,15 +274,36 @@ function clock(t: string) {
   return `${hour}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "AM" : "PM"}`;
 }
 
+const place = (e: WeddingEvent) => `${e.venue}, ${e.address}`;
+
+/** Directions, and a ride there, for one venue. */
+export function rideLinks(e: WeddingEvent) {
+  const pin = e.lat != null && e.lng != null ? `${e.lat},${e.lng}` : null;
+  const google = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(pin ?? place(e))}`;
+  const uber = new URLSearchParams({ action: "setPickup", pickup: "my_location", "dropoff[nickname]": e.venue, "dropoff[formatted_address]": place(e) });
+  if (pin) {
+    uber.set("dropoff[latitude]", String(e.lat));
+    uber.set("dropoff[longitude]", String(e.lng));
+  }
+  return {
+    google,
+    apple: `https://maps.apple.com/?daddr=${encodeURIComponent(pin ?? place(e))}`,
+    uber: `https://m.uber.com/ul/?${uber}`,
+    // Bolt has no public link that fills in the destination, so the button copies the address and opens the app.
+    bolt: "bolt://",
+    address: place(e),
+  };
+}
+
 export function mapLink(e: WeddingEvent) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`;
+  return rideLinks(e).google;
 }
 
 export function googleCalendarLink(w: Wedding, e: WeddingEvent) {
   const fmt = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: `${w.groom} & ${w.bride}: ${e.name}`,
+    text: `${w.bride} & ${w.groom}: ${e.name}`,
     dates: `${fmt(lagosIso(e.date, e.start))}/${fmt(lagosIso(e.date, e.end))}`,
     location: `${e.venue}, ${e.address}`,
     details: `${w.hashtag}`,
@@ -168,7 +323,7 @@ export function weddingIcs(w: Wedding, site: string) {
       `DTSTAMP:${fmt(lagosIso(e.date, e.start))}`,
       `DTSTART:${fmt(lagosIso(e.date, e.start))}`,
       `DTEND:${fmt(lagosIso(e.date, e.end))}`,
-      `SUMMARY:${esc(`${w.groom} & ${w.bride}: ${e.name}`)}`,
+      `SUMMARY:${esc(`${w.bride} & ${w.groom}: ${e.name}`)}`,
       `LOCATION:${esc(`${e.venue}, ${e.address}`)}`,
       `DESCRIPTION:${esc(`${w.hashtag}\n${site}/wedding/${w.slug}`)}`,
       "END:VEVENT"
