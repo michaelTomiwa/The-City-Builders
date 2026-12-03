@@ -1,56 +1,90 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import { passCode } from "@/lib/qr";
+import { savePass } from "@/lib/wedding-guest";
 import { Confetti } from "./motion";
-import { motion } from "framer-motion";
+import { PassCard } from "./pass-card";
 
 type Option = { id: string; name: string };
 
 const field =
-  "w-full rounded-none border-0 border-b border-[var(--wed-mist)]/50 bg-transparent px-0 py-2.5 text-lg text-[var(--wed-lace)] placeholder:text-[var(--wed-mist)]/60 focus:border-[var(--wed-gold)] focus:outline-none focus:ring-0";
+  "w-full rounded-none border-0 border-b border-[var(--wed-gold-light)]/40 bg-transparent px-0 py-2.5 text-xl text-[var(--wed-cream)] placeholder:text-[var(--wed-cream)]/40 focus:border-[var(--wed-gold)] focus:outline-none focus:ring-0";
+const label = "font-wed-sans text-sm uppercase tracking-[0.18em] text-[var(--wed-gold-light)]/80";
 
-export function RsvpForm({ wedding, events, couple }: { wedding: string; events: Option[]; couple: string }) {
+type Done = { name: string; attending: boolean; code: string; guests: number; events: string[] };
+
+export function RsvpForm({ wedding, events, couple, date, hashtag }: { wedding: string; events: Option[]; couple: string; date: string; hashtag: string }) {
   const [attending, setAttending] = useState<boolean | null>(null);
   const [chosen, setChosen] = useState<string[]>(events.map((e) => e.id));
-  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
-  const [sentName, setSentName] = useState("");
-  const [answer, setAnswer] = useState(true);
+  const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
+  const [done, setDone] = useState<Done | null>(null);
   const [fire, setFire] = useState(0);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     if ((form.get("website") as string)?.trim()) return; // bots fill the hidden field
-    const name = String(form.get("name") ?? "").trim();
+    const name = String(form.get("name") ?? "").trim().slice(0, 120);
     if (!name || attending === null) return;
     setStatus("sending");
-    const { error } = await supabase.from("wedding_rsvps").insert({
+    const guests = attending ? Number(form.get("guests") ?? 1) : 0;
+    const row = {
       wedding,
-      name: name.slice(0, 120),
+      name,
       phone: String(form.get("phone") ?? "").trim().slice(0, 40) || null,
       attending,
-      guests: attending ? Number(form.get("guests") ?? 1) : 0,
+      guests,
       events: attending ? chosen : [],
       note: String(form.get("note") ?? "").trim().slice(0, 1000) || null,
-    });
+    };
+    // A fresh pass code; on the (very unlikely) clash with another guest's, roll again.
+    let code = passCode();
+    let { error } = await supabase.from("wedding_rsvps").insert({ ...row, code });
+    if (error?.code === "23505") {
+      code = passCode();
+      ({ error } = await supabase.from("wedding_rsvps").insert({ ...row, code }));
+    }
     if (error) return setStatus("error");
-    setSentName(name.split(" ")[0]);
-    setAnswer(attending);
-    setStatus("done");
+    if (attending) savePass(wedding, { code, name });
+    setDone({ name, attending, code, guests, events: row.events });
+    setStatus("idle");
     if (attending) setFire((n) => n + 1);
   }
 
-  if (status === "done") {
+  if (done) {
+    const first = done.name.split(" ")[0];
+    const url = `${window.location.origin}/wedding/${wedding}/pass/${done.code}`;
     return (
-      <motion.div className="py-6" role="status" initial={{ opacity: 0, scale: 0.9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 120, damping: 14 }}>
+      <motion.div className="py-2" role="status" initial={{ opacity: 0, scale: 0.9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 120, damping: 14 }}>
         <Confetti fire={fire} />
-        <p className="font-wed-display text-4xl italic text-[var(--wed-gold)] sm:text-5xl">{answer ? `See you there, ${sentName}!` : `Thank you, ${sentName}.`}</p>
-        <p className="mt-3 max-w-md text-lg leading-relaxed text-[var(--wed-lace)]">
-          {answer ? `${couple} can't wait to celebrate with you. Save the dates in your calendar below.` : `We'll miss you, and we're grateful for your prayers.`}
-        </p>
-        <button type="button" onClick={() => setStatus("idle")} className="mt-6 text-[var(--wed-mist)] underline decoration-[var(--wed-gold)] underline-offset-4 hover:text-[var(--wed-lace)]">
+        <p className="wed-foil font-wed-display text-5xl font-semibold italic leading-none sm:text-6xl">{done.attending ? `See you there, ${first}!` : `Thank you, ${first}.`}</p>
+        {done.attending ? (
+          <>
+            <p className="mt-4 max-w-md text-xl leading-relaxed text-[var(--wed-cream)]/85">Here is your pass. Show the QR at the door; it lets in {done.guests === 1 ? "just you" : `your party of ${done.guests}`}.</p>
+            <motion.div initial={{ rotateX: 70, y: 60, opacity: 0 }} animate={{ rotateX: 0, y: 0, opacity: 1 }} transition={{ delay: 0.4, duration: 1, ease: [0.22, 1, 0.36, 1] }} style={{ transformPerspective: 1000 }} className="mt-8 max-w-md">
+              <PassCard
+                notch="#4a0b19"
+                p={{ name: done.name, guests: done.guests, events: events.filter((e) => done.events.includes(e.id)).map((e) => e.name), table: null, code: done.code, url, couple, date, hashtag }}
+              />
+            </motion.div>
+            <div className="mt-6 flex flex-wrap gap-3 font-wed-sans">
+              <a href={`/wedding/${wedding}/pass/${done.code}/card.png`} download={`pass-${done.code}.png`} className="inline-flex h-12 items-center rounded-full bg-[var(--wed-gold)] px-6 font-medium text-[var(--wed-deep)] transition hover:-translate-y-0.5 hover:bg-[var(--wed-gold-light)]">
+                Save pass to photos
+              </a>
+              <a href={url} className="inline-flex h-12 items-center rounded-full border border-[var(--wed-gold-light)]/60 px-6 text-[var(--wed-cream)] transition hover:border-[var(--wed-gold)] hover:text-[var(--wed-gold-light)]">
+                Open my pass
+              </a>
+            </div>
+            <p className="mt-4 font-wed-sans text-sm text-[var(--wed-cream)]/60">Your pass also unlocks the song requests and video toasts below.</p>
+          </>
+        ) : (
+          <p className="mt-3 max-w-md text-xl leading-relaxed text-[var(--wed-cream)]/85">We&apos;ll miss you, and we&apos;re grateful for your prayers.</p>
+        )}
+        <button type="button" onClick={() => setDone(null)} className="mt-6 font-wed-sans text-sm text-[var(--wed-cream)]/70 underline decoration-[var(--wed-gold)] underline-offset-4 hover:text-[var(--wed-cream)]">
           Reply for someone else
         </button>
       </motion.div>
@@ -62,23 +96,25 @@ export function RsvpForm({ wedding, events, couple }: { wedding: string; events:
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
       <fieldset>
-        <legend className="mb-3 text-[var(--wed-mist)]">Will you be there?</legend>
+        <legend className={`mb-3 ${label}`}>Will you be there?</legend>
         <div className="grid grid-cols-2 gap-3">
           {[
             [true, "Joyfully, yes"],
             [false, "Sadly, no"],
-          ].map(([value, label]) => (
+          ].map(([value, text]) => (
             <button
               key={String(value)}
               type="button"
               aria-pressed={attending === value}
               onClick={() => setAttending(value as boolean)}
               className={cn(
-                "border px-4 py-4 text-left font-wed-display text-xl transition-colors",
-                attending === value ? "border-[var(--wed-gold)] bg-[var(--wed-gold)] text-[var(--wed-indigo)]" : "border-[var(--wed-mist)]/40 text-[var(--wed-lace)] hover:border-[var(--wed-gold)]"
+                "rounded-full border px-5 py-4 text-center font-wed-display text-2xl italic transition-all",
+                attending === value
+                  ? "border-[var(--wed-gold)] bg-gradient-to-b from-[var(--wed-gold-light)] to-[var(--wed-gold)] font-semibold text-[var(--wed-deep)] shadow-[0_10px_30px_-10px_rgba(243,220,160,.7)]"
+                  : "border-[var(--wed-gold-light)]/40 text-[var(--wed-cream)] hover:border-[var(--wed-gold)]"
               )}
             >
-              {label as string}
+              {text as string}
             </button>
           ))}
         </div>
@@ -86,19 +122,19 @@ export function RsvpForm({ wedding, events, couple }: { wedding: string; events:
 
       <div className="grid gap-8 sm:grid-cols-2">
         <label className="block">
-          <span className="text-[var(--wed-mist)]">Your name</span>
+          <span className={label}>Your name</span>
           <input name="name" required maxLength={120} autoComplete="name" className={field} placeholder="As on your invitation" />
         </label>
         <label className="block">
-          <span className="text-[var(--wed-mist)]">Phone or WhatsApp</span>
+          <span className={label}>Phone or WhatsApp</span>
           <input name="phone" type="tel" maxLength={40} autoComplete="tel" className={field} placeholder="So the family can reach you" />
         </label>
       </div>
 
       {attending && (
         <>
-          <label className="block max-w-[12rem]">
-            <span className="text-[var(--wed-mist)]">How many of you, including you?</span>
+          <label className="block max-w-[14rem]">
+            <span className={label}>How many, with you?</span>
             <select name="guests" defaultValue="1" className={cn(field, "[&>option]:text-black")}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <option key={n} value={n}>
@@ -108,7 +144,7 @@ export function RsvpForm({ wedding, events, couple }: { wedding: string; events:
             </select>
           </label>
           <fieldset>
-            <legend className="mb-3 text-[var(--wed-mist)]">Which will you attend?</legend>
+            <legend className={`mb-3 ${label}`}>Which will you attend?</legend>
             <div className="flex flex-wrap gap-3">
               {events.map((e) => {
                 const on = chosen.includes(e.id);
@@ -119,8 +155,8 @@ export function RsvpForm({ wedding, events, couple }: { wedding: string; events:
                     aria-pressed={on}
                     onClick={() => setChosen((c) => (on ? c.filter((x) => x !== e.id) : [...c, e.id]))}
                     className={cn(
-                      "border px-4 py-2 transition-colors",
-                      on ? "border-[var(--wed-gold)] text-[var(--wed-gold)]" : "border-[var(--wed-mist)]/40 text-[var(--wed-mist)] line-through decoration-1 hover:border-[var(--wed-gold)]"
+                      "rounded-full border px-5 py-2 text-lg transition-colors",
+                      on ? "border-[var(--wed-gold)] bg-[var(--wed-gold)]/15 text-[var(--wed-gold-light)]" : "border-[var(--wed-cream)]/30 text-[var(--wed-cream)]/60 line-through decoration-1 hover:border-[var(--wed-gold)]"
                     )}
                   >
                     {e.name}
@@ -133,18 +169,18 @@ export function RsvpForm({ wedding, events, couple }: { wedding: string; events:
       )}
 
       <label className="block">
-        <span className="text-[var(--wed-mist)]">Anything we should know? (optional)</span>
-        <textarea name="note" rows={2} maxLength={1000} className={cn(field, "resize-none")} placeholder="Dietary needs, a song request, a word for the couple" />
+        <span className={label}>Anything we should know? (optional)</span>
+        <textarea name="note" rows={2} maxLength={1000} className={cn(field, "resize-none")} placeholder="Dietary needs, a word for the couple" />
       </label>
 
-      {status === "error" && <p className="text-[#ffb4a8]">Your reply didn&apos;t go through. Check your connection and send it again.</p>}
+      {status === "error" && <p className="text-[#ffc2b0]">Your reply didn&apos;t go through. Check your connection and send it again.</p>}
 
       <button
         type="submit"
         disabled={attending === null || status === "sending"}
-        className="inline-flex h-14 items-center bg-[var(--wed-lace)] px-10 text-lg font-medium text-[var(--wed-indigo)] transition-all duration-300 hover:-translate-y-1 hover:bg-[var(--wed-gold)] hover:shadow-[0_12px_40px_rgba(200,162,78,.45)] disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex h-14 items-center rounded-full border border-[var(--wed-gold)] bg-[var(--wed-cream)] px-10 font-wed-display text-2xl font-semibold italic text-[var(--wed-wine)] transition-all duration-300 hover:-translate-y-1 hover:bg-[var(--wed-gold-light)] hover:shadow-[0_12px_40px_rgba(243,220,160,.45)] disabled:cursor-not-allowed disabled:opacity-40"
       >
-        {status === "sending" ? "Sending…" : "Send my reply"}
+        {status === "sending" ? "Sending…" : attending === false ? "Send my reply" : "Get my pass"}
       </button>
     </form>
   );

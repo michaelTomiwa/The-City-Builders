@@ -7,7 +7,7 @@ import { Pop } from "./motion";
 export type Wish = { id: string; name: string; message: string; created_at: string };
 
 const field =
-  "w-full border-0 border-b border-[var(--wed-indigo)]/25 bg-transparent px-0 py-2.5 text-lg text-[var(--wed-indigo)] placeholder:text-[var(--wed-indigo)]/40 focus:border-[var(--wed-coral)] focus:outline-none focus:ring-0";
+  "w-full border-0 border-b border-[var(--wed-wine)]/25 bg-transparent px-0 py-2.5 text-xl text-[var(--wed-ink)] placeholder:text-[var(--wed-ink)]/40 focus:border-[var(--wed-wine)] focus:outline-none focus:ring-0";
 
 /** Guests leave a prayer or a wish; it shows on the wall straight away. */
 export function Wishes({ wedding, initial }: { wedding: string; initial: Wish[] }) {
@@ -35,18 +35,18 @@ export function Wishes({ wedding, initial }: { wedding: string; initial: Wish[] 
       <form onSubmit={submit} className="space-y-6 lg:sticky lg:top-10 lg:self-start">
         <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
         <label className="block">
-          <span className="text-[var(--wed-indigo)]/70">Your name</span>
+          <span className="font-wed-sans text-sm uppercase tracking-[0.18em] text-[var(--wed-ink)]/60">Your name</span>
           <input name="name" required maxLength={120} className={field} />
         </label>
         <label className="block">
-          <span className="text-[var(--wed-indigo)]/70">Your prayer or wish for them</span>
+          <span className="font-wed-sans text-sm uppercase tracking-[0.18em] text-[var(--wed-ink)]/60">Your prayer or wish for them</span>
           <textarea name="message" required maxLength={600} rows={4} className={`${field} resize-none`} placeholder="May your home be…" />
         </label>
-        {status === "error" && <p className="text-[var(--wed-coral)]">Your wish didn&apos;t go through. Check your connection and send it again.</p>}
+        {status === "error" && <p className="text-[#a3223f]">Your wish didn&apos;t go through. Check your connection and send it again.</p>}
         <button
           type="submit"
           disabled={status === "sending"}
-          className="inline-flex h-12 items-center bg-[var(--wed-indigo)] px-8 font-medium text-[var(--wed-lace)] transition-colors hover:bg-[var(--wed-coral)] disabled:opacity-50"
+          className="inline-flex h-12 items-center rounded-full bg-[var(--wed-wine)] px-8 font-wed-sans font-medium text-[var(--wed-cream)] transition-colors hover:bg-[var(--wed-deep)] disabled:opacity-50"
         >
           {status === "sending" ? "Sending…" : "Add my wish"}
         </button>
@@ -55,14 +55,14 @@ export function Wishes({ wedding, initial }: { wedding: string; initial: Wish[] 
       {wishes.length ? (
         <ul className="columns-1 gap-6 sm:columns-2">
           {wishes.map((w, i) => (
-            <Pop key={w.id} className="mb-6 break-inside-avoid border-l-2 pl-5" style={{ borderColor: i % 3 === 0 ? "var(--wed-coral)" : i % 3 === 1 ? "var(--wed-gold)" : "var(--wed-indigo)" }}>
-              <p className="font-wed-display text-xl leading-snug text-[var(--wed-indigo)]">{w.message}</p>
-              <p className="mt-2 text-[var(--wed-indigo)]/60">{w.name}</p>
+            <Pop key={w.id} className="mb-6 break-inside-avoid rounded-2xl border-t-4 bg-[var(--wed-cream)] p-5 shadow-[0_16px_30px_-22px_rgba(52,6,15,.55)]" style={{ borderColor: i % 3 === 0 ? "var(--wed-wine)" : i % 3 === 1 ? "var(--wed-gold)" : "var(--wed-peach)" }}>
+              <p className="font-wed-display text-2xl italic leading-snug text-[var(--wed-wine)]">“{w.message}”</p>
+              <p className="mt-3 font-wed-caps text-xs tracking-[0.25em] text-[var(--wed-ink)]/60">{w.name.toUpperCase()}</p>
             </Pop>
           ))}
         </ul>
       ) : (
-        <p className="font-wed-display text-2xl italic text-[var(--wed-indigo)]/60">Be the first to write a prayer for the couple.</p>
+        <p className="font-wed-display text-2xl italic text-[var(--wed-ink)]/60">Be the first to write a prayer for the couple.</p>
       )}
     </div>
   );
