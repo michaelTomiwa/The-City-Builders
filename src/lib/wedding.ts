@@ -90,14 +90,14 @@ const weddings: Record<string, Wedding> = {
     verse: { text: "A threefold cord is not quickly broken.", ref: "Ecclesiastes 4:12" },
     welcome:
       "Two lives, one cord, and God in the middle of it. Together with our families, we would love you to witness the day we become one, and to celebrate with us after.",
-    rsvpBy: "2027-11-20", // PLACEHOLDER
+    rsvpBy: "2027-03-20", // PLACEHOLDER: reply-by date
     mainEvent: "wedding",
     events: [
       {
         id: "engagement",
         name: "Traditional engagement",
         short: "Engagement",
-        date: "2027-12-17", // PLACEHOLDER
+        date: "2027-04-09", // PLACEHOLDER: the day before the wedding
         start: "11:00",
         end: "16:00",
         venue: "Venue to be confirmed", // PLACEHOLDER
@@ -109,7 +109,7 @@ const weddings: Record<string, Wedding> = {
         id: "wedding",
         name: "Church service",
         short: "Church",
-        date: "2027-12-18", // PLACEHOLDER
+        date: "2027-04-10",
         start: "10:00",
         end: "12:30",
         venue: "The City Builders", // PLACEHOLDER: add lat and lng for exact pins
@@ -121,7 +121,7 @@ const weddings: Record<string, Wedding> = {
         id: "reception",
         name: "Reception",
         short: "Reception",
-        date: "2027-12-18", // PLACEHOLDER
+        date: "2027-04-10",
         start: "14:00",
         end: "19:00",
         venue: "Venue to be confirmed", // PLACEHOLDER
@@ -172,7 +172,7 @@ const weddings: Record<string, Wedding> = {
         voiceNote: { src: "", label: "Her reaction", seconds: 12 }, // PLACEHOLDER: a link to the real voice note
       },
       {
-        when: "December 2027",
+        when: "April 2027",
         place: "Lagos",
         x: 24,
         y: 74,
@@ -230,9 +230,9 @@ const weddings: Record<string, Wedding> = {
       ],
       whatsapp: "", // PLACEHOLDER
       paystack: "", // PLACEHOLDER
-      orderBy: "2027-10-31", // PLACEHOLDER
+      orderBy: "2027-03-01", // PLACEHOLDER
     },
-    camera: { shots: 15, opens: "2027-12-17T00:00:00+01:00", reveal: "2027-12-19T09:00:00+01:00" },
+    camera: { shots: 15, opens: "2027-04-09T00:00:00+01:00", reveal: "2027-04-11T09:00:00+01:00" },
     songsPerGuest: 3,
     gifts: {
       note: "Your presence and your prayers are the gift we want most. If you would like to bless us further, you can send a gift here.",
