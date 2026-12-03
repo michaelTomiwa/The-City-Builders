@@ -86,7 +86,7 @@ const weddings: Record<string, Wedding> = {
     family: "The Daramolas",
     monogram: "A&O",
     hashtag: "#BecomingTheDaramolas27",
-    city: "Lagos",
+    city: "Ibadan",
     verse: { text: "A threefold cord is not quickly broken.", ref: "Ecclesiastes 4:12" },
     welcome:
       "Two lives, one cord, and God in the middle of it. Together with our families, we would love you to witness the day we become one, and to celebrate with us after.",
@@ -101,7 +101,7 @@ const weddings: Record<string, Wedding> = {
         start: "11:00",
         end: "16:00",
         venue: "Venue to be confirmed", // PLACEHOLDER
-        address: "Lagos",
+        address: "Ibadan",
         dress: "Aso-oke and gele in the family colours",
         note: "Families meet, the bride is presented, and the dancing starts.",
       },
@@ -112,8 +112,8 @@ const weddings: Record<string, Wedding> = {
         date: "2027-04-10",
         start: "10:00",
         end: "12:30",
-        venue: "The City Builders", // PLACEHOLDER: add lat and lng for exact pins
-        address: "Lagos",
+        venue: "Venue to be confirmed", // PLACEHOLDER: add lat and lng for exact pins
+        address: "Ibadan",
         dress: "Formal: wine, blush and gold welcome",
         note: "Vows, prayer and the blessing of the marriage. Please be seated by 9:45.",
       },
@@ -125,7 +125,7 @@ const weddings: Record<string, Wedding> = {
         start: "14:00",
         end: "19:00",
         venue: "Venue to be confirmed", // PLACEHOLDER
-        address: "Lagos",
+        address: "Ibadan",
         dress: "Your aso-ebi",
         note: "Food, music, toasts and the first dance. Bring your pass.",
       },
@@ -173,9 +173,9 @@ const weddings: Record<string, Wedding> = {
       },
       {
         when: "April 2027",
-        place: "Lagos",
-        x: 24,
-        y: 74,
+        place: "Ibadan",
+        x: 40,
+        y: 46,
         title: "Forever begins",
         text: "Before God, family and friends, two become one.",
         chat: [{ from: "him", text: "See you at the altar, Mrs Daramola 💒", time: "6:00 AM" }],
