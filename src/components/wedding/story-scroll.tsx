@@ -75,19 +75,19 @@ export function StoryScroll({ chapters, groom, bride }: { chapters: Chapter[]; g
       <div className="sticky top-0 flex h-[100svh] flex-col gap-4 overflow-hidden px-4 py-6 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center lg:gap-10 lg:py-10">
         {/* Map */}
         <div className="flex min-h-0 flex-[1.1] flex-col gap-3 lg:h-[80svh] lg:flex-none lg:gap-5">
-        <div className="relative min-h-0 flex-1 overflow-hidden rounded-[28px] border border-[var(--wed-gold)]/50 bg-[var(--wed-cream)] shadow-[0_30px_60px_-30px_rgba(52,6,15,.5)]">
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-[28px] border border-[var(--wed-gold)]/50 bg-[var(--wed-cream)] shadow-[0_30px_60px_-30px_rgba(0,0,0,.5)]">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
             <defs>
               <pattern id="story-grid" width="6" height="6" patternUnits="userSpaceOnUse">
-                <circle cx="1" cy="1" r=".35" fill="#c9a35a" opacity=".5" />
+                <circle cx="1" cy="1" r=".35" fill="#d6b36e" opacity=".5" />
               </pattern>
             </defs>
             <rect width="100" height="100" fill="url(#story-grid)" />
-            <path d="M-5 85 C 20 70, 30 95, 55 80 S 90 60, 105 70" stroke="#f0a98a" strokeWidth="5" fill="none" opacity=".25" />
-            <path d="M10 -5 C 25 30, 5 60, 30 105" stroke="#c9a35a" strokeWidth=".3" fill="none" strokeDasharray="1 1.5" opacity=".6" />
-            <path d="M80 -5 C 60 40, 95 60, 70 105" stroke="#c9a35a" strokeWidth=".3" fill="none" strokeDasharray="1 1.5" opacity=".6" />
-            <path d={route(chapters)} stroke="#65132a" strokeOpacity=".15" strokeWidth=".8" fill="none" strokeDasharray="1.5 1.5" vectorEffect="non-scaling-stroke" />
-            <motion.path d={route(chapters)} stroke="#65132a" strokeWidth=".9" fill="none" strokeLinecap="round" style={{ pathLength: draw }} />
+            <path d="M-5 85 C 20 70, 30 95, 55 80 S 90 60, 105 70" stroke="#f6b896" strokeWidth="5" fill="none" opacity=".25" />
+            <path d="M10 -5 C 25 30, 5 60, 30 105" stroke="#d6b36e" strokeWidth=".3" fill="none" strokeDasharray="1 1.5" opacity=".6" />
+            <path d="M80 -5 C 60 40, 95 60, 70 105" stroke="#d6b36e" strokeWidth=".3" fill="none" strokeDasharray="1 1.5" opacity=".6" />
+            <path d={route(chapters)} stroke="#5e1a47" strokeOpacity=".15" strokeWidth=".8" fill="none" strokeDasharray="1.5 1.5" vectorEffect="non-scaling-stroke" />
+            <motion.path d={route(chapters)} stroke="#5e1a47" strokeWidth=".9" fill="none" strokeLinecap="round" style={{ pathLength: draw }} />
           </svg>
           {unique.map((x) => (
             <div key={x.place} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${x.x}%`, top: `${x.y}%` }}>
@@ -97,9 +97,9 @@ export function StoryScroll({ chapters, groom, bride }: { chapters: Chapter[]; g
           ))}
           <motion.div className="absolute z-10 -translate-x-1/2 -translate-y-full" style={{ left, top }}>
             <motion.span className="absolute left-1/2 top-full h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--wed-wine)]/25" animate={{ scale: [0.6, 1.6], opacity: [0.8, 0] }} transition={{ duration: 1.6, repeat: Infinity }} />
-            <svg viewBox="0 0 40 52" className="relative h-12 w-10 drop-shadow-[0_6px_8px_rgba(52,6,15,.4)]">
-              <path d="M20 51 C 20 51, 2 30, 2 19 A 18 18 0 0 1 38 19 C 38 30, 20 51, 20 51 Z" fill="#65132a" />
-              <path d="M20 28 C 12 22, 11 15, 15.5 13 C 18 12, 19.5 13.5, 20 15 C 20.5 13.5, 22 12, 24.5 13 C 29 15, 28 22, 20 28 Z" fill="#f3dca0" />
+            <svg viewBox="0 0 40 52" className="relative h-12 w-10 drop-shadow-[0_6px_8px_rgba(0,0,0,.4)]">
+              <path d="M20 51 C 20 51, 2 30, 2 19 A 18 18 0 0 1 38 19 C 38 30, 20 51, 20 51 Z" fill="#5e1a47" />
+              <path d="M20 28 C 12 22, 11 15, 15.5 13 C 18 12, 19.5 13.5, 20 15 C 20.5 13.5, 22 12, 24.5 13 C 29 15, 28 22, 20 28 Z" fill="#f1dda8" />
             </svg>
           </motion.div>
         </div>
@@ -108,14 +108,14 @@ export function StoryScroll({ chapters, groom, bride }: { chapters: Chapter[]; g
               <p className="font-wed-caps text-xs tracking-[0.3em] text-[var(--wed-gold)]">
                 {String(at + 1).padStart(2, "0")} · {c.when.toUpperCase()}
               </p>
-              <h3 className="mt-1 font-wed-display text-3xl font-semibold italic leading-none text-[var(--wed-wine)] sm:text-5xl">{c.title}</h3>
-              <p className="mt-1 max-w-lg text-lg leading-snug text-[var(--wed-ink)]/80 max-sm:line-clamp-2 sm:text-xl">{c.text}</p>
+              <h3 className="mt-1 font-wed-display text-3xl font-semibold italic leading-none text-[var(--wed-gold-light)] sm:text-5xl">{c.title}</h3>
+              <p className="mt-1 max-w-lg text-lg leading-snug text-[var(--wed-blush)]/85 max-sm:line-clamp-3 sm:text-xl">{c.text}</p>
             </motion.div>
           </AnimatePresence>
         </div>
 
         {/* Phone with their messages */}
-        <div className="relative mx-auto flex min-h-0 w-full max-w-sm flex-1 flex-col overflow-hidden rounded-[34px] border-[6px] border-[var(--wed-deep)] bg-[#efe4d8] shadow-[0_30px_60px_-20px_rgba(52,6,15,.6)] lg:h-[72svh] lg:flex-none">
+        <div className="relative mx-auto flex min-h-0 w-full max-w-sm flex-1 flex-col overflow-hidden rounded-[34px] border-[6px] border-[var(--wed-deep)] bg-[#f3eadb] shadow-[0_30px_60px_-20px_rgba(0,0,0,.6)] lg:h-[72svh] lg:flex-none">
           <div className="wed-satin flex items-center gap-3 px-4 py-3 text-[var(--wed-cream)]">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--wed-gold)] font-wed-display text-lg font-semibold italic text-[var(--wed-deep)]">{(c.chat[0]?.from === "her" ? groom : bride)[0]}</span>
             <div className="font-wed-sans leading-tight">
@@ -158,7 +158,7 @@ export function StoryScroll({ chapters, groom, bride }: { chapters: Chapter[]; g
         {/* Where you are in the story */}
         <div className="absolute right-3 top-1/2 hidden -translate-y-1/2 flex-col gap-2 lg:flex" aria-hidden="true">
           {chapters.map((_, i) => (
-            <span key={i} className={`h-2 w-2 rounded-full transition-all ${i === at ? "h-6 bg-[var(--wed-wine)]" : "bg-[var(--wed-wine)]/25"}`} />
+            <span key={i} className={`h-2 w-2 rounded-full transition-all ${i === at ? "h-6 bg-[var(--wed-gold)]" : "bg-[var(--wed-gold)]/30"}`} />
           ))}
         </div>
       </div>

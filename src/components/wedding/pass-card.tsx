@@ -14,12 +14,12 @@ export type PassInfo = {
 };
 
 /** The guest's gold-foil boarding pass: name, how many it admits, table, and a QR the ushers scan. */
-export function PassCard({ p, className, notch = "var(--wed-blush)" }: { p: PassInfo; className?: string; notch?: string }) {
+export function PassCard({ p, className, notch = "var(--wed-deep)" }: { p: PassInfo; className?: string; notch?: string }) {
   const qr = qrPath(p.url);
   return (
     <div
-      className={`relative overflow-hidden rounded-[22px] text-left shadow-[0_30px_80px_-30px_rgba(52,6,15,.65)] ${className ?? ""}`}
-      style={{ background: "linear-gradient(135deg, #fff3e8 0%, #fbdcc3 55%, #f6c9ab 100%)" }}
+      className={`relative overflow-hidden rounded-[22px] text-left shadow-[0_30px_80px_-30px_rgba(0,0,0,.6)] ${className ?? ""}`}
+      style={{ background: "linear-gradient(135deg, #fbf5e6 0%, #f3e6c8 55%, #ead3a4 100%)" }}
     >
       {/* Top: wine satin band */}
       <div className="wed-satin relative px-6 pb-5 pt-5 text-[var(--wed-cream)]">
@@ -30,7 +30,7 @@ export function PassCard({ p, className, notch = "var(--wed-blush)" }: { p: Pass
           </div>
           <span className="font-wed-caps text-[11px] tracking-[0.25em] text-[var(--wed-gold-light)]/80">{p.code}</span>
         </div>
-        <p className="mt-3 font-wed-display text-3xl font-semibold italic leading-none sm:text-4xl">{p.couple}</p>
+        <p className="wed-foil mt-2 inline-block pr-2 font-wed-script text-4xl leading-[1.2] sm:text-5xl">{p.couple}</p>
         <p className="mt-1.5 font-wed-sans text-sm text-[var(--wed-cream)]/75">{p.date}</p>
         <span
           className="pointer-events-none absolute inset-0"
@@ -52,11 +52,11 @@ export function PassCard({ p, className, notch = "var(--wed-blush)" }: { p: Pass
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 font-wed-sans text-sm">
             <div>
               <dt className="text-[11px] uppercase tracking-[0.2em] text-[var(--wed-ink)]/60">Admits</dt>
-              <dd className="font-wed-display text-2xl font-semibold leading-none text-[var(--wed-wine)]">{p.guests}</dd>
+              <dd className="font-wed-display text-2xl font-semibold leading-none lining-nums text-[var(--wed-wine)]">{p.guests}</dd>
             </div>
             <div>
               <dt className="text-[11px] uppercase tracking-[0.2em] text-[var(--wed-ink)]/60">Table</dt>
-              <dd className="font-wed-display text-2xl font-semibold leading-none text-[var(--wed-wine)]">{p.table || "TBA"}</dd>
+              <dd className="font-wed-display text-2xl font-semibold leading-none lining-nums text-[var(--wed-wine)]">{p.table || "TBA"}</dd>
             </div>
             <div className="col-span-2">
               <dt className="text-[11px] uppercase tracking-[0.2em] text-[var(--wed-ink)]/60">For</dt>
@@ -66,7 +66,7 @@ export function PassCard({ p, className, notch = "var(--wed-blush)" }: { p: Pass
         </div>
         <div className="rounded-xl bg-[var(--wed-cream)] p-2 ring-1 ring-[var(--wed-gold)]">
           <svg viewBox={`-1 -1 ${qr.size + 2} ${qr.size + 2}`} className="h-28 w-28 sm:h-32 sm:w-32" shapeRendering="crispEdges" role="img" aria-label={`QR code for pass ${p.code}`}>
-            <path d={qr.d} fill="#34060f" />
+            <path d={qr.d} fill="#2a0b22" />
           </svg>
         </div>
       </div>

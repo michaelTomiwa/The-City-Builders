@@ -56,6 +56,7 @@
   --font-wed-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-wed-caps: var(--font-cinzel), "Cinzel", Georgia, serif;
   --font-wed-sans: var(--font-jost), "Jost", system-ui, sans-serif;
+  --font-wed-script: var(--font-pinyon), "Pinyon Script", cursive;
 }
 
 body {
@@ -373,59 +374,113 @@ form[data-sending] button:not([type="button"]):not([type="reset"]) {
 .rich-editor-page ul[data-type="taskList"] li > label { user-select: none; }
 .rich-editor-page ::selection { background: rgba(240, 180, 76, 0.35); }
 
-/* Wedding pages (/wedding/...): royal wine, blush paper, antique gold, peach rose. */
+/* Wedding pages (/wedding/...): deep plum and burgundy, champagne gold, ivory,
+   with sage, peach, coral and bronze accents. Candlelit, gold-framed. */
 .wedding {
-  --wed-wine: #65132a;
-  --wed-deep: #34060f;
-  --wed-ink: #5a1426;
-  --wed-blush: #fbdcc3;
-  --wed-cream: #fff3e8;
-  --wed-gold: #c9a35a;
-  --wed-gold-light: #f3dca0;
-  --wed-peach: #f0a98a;
+  --wed-plum: #5e1a47;
+  --wed-wine: #5a0f2e; /* burgundy */
+  --wed-deep: #2a0b22;
+  --wed-ink: #3e1030;
+  --wed-blush: #f3e6c8; /* ivory */
+  --wed-cream: #fbf5e6;
+  --wed-gold: #d6b36e;
+  --wed-gold-light: #f1dda8;
+  --wed-peach: #f6b896;
+  --wed-coral: #ee7c74;
+  --wed-sage: #8e9b63;
+  --wed-bronze: #b0683a;
   font-family: var(--font-wed-display);
   font-weight: 500;
   font-size: 1.125rem;
-  background: var(--wed-blush);
+  background: var(--wed-deep);
   color: var(--wed-ink);
   overflow-x: clip;
 }
-.wedding ::selection { background: var(--wed-wine); color: var(--wed-blush); }
+.wedding ::selection { background: var(--wed-plum); color: var(--wed-gold-light); }
 .wedding :focus-visible { outline: 2px solid var(--wed-gold); outline-offset: 3px; }
 
-/* Gold foil lettering. */
+/* Champagne gold foil lettering, with a light that runs across it. */
 .wed-foil {
-  background: linear-gradient(100deg, #9c7432 0%, #f3dca0 22%, #c9a35a 40%, #fff1c8 52%, #b48a3e 70%, #f3dca0 88%, #9c7432 100%);
+  background: linear-gradient(100deg, #a8823f 0%, #f1dda8 20%, #d6b36e 38%, #fff6dc 50%, #c49a52 64%, #f1dda8 82%, #a8823f 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   animation: wed-foil 6s linear infinite;
 }
+/* Darker antique gold for lettering on ivory, so it still reads. */
+.wed-foil-deep {
+  background: linear-gradient(100deg, #6e4318 0%, #a8823f 22%, #b0683a 40%, #c9a052 52%, #7a4a1c 70%, #a8823f 88%, #6e4318 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: wed-foil 7s linear infinite;
+}
 @keyframes wed-foil { to { background-position: -200% 0; } }
 
-/* Satin: deep folds of wine with a soft sheen. */
+/* Plum velvet, with a soft sheen in the folds. */
 .wed-satin {
   background:
-    radial-gradient(120% 60% at 20% 0%, rgba(255, 190, 200, 0.16), transparent 60%),
-    repeating-linear-gradient(105deg, #3a0712 0px, #5b1124 70px, #7d1a33 120px, #5b1124 170px, #3a0712 240px),
-    #4a0b19;
+    radial-gradient(120% 60% at 20% 0%, rgba(241, 221, 168, 0.12), transparent 60%),
+    repeating-linear-gradient(105deg, #2a0b22 0px, #4a1438 70px, #6b2453 120px, #4a1438 170px, #2a0b22 240px),
+    #3d1031;
 }
-/* Fine paper grain, like the card stock. */
+/* Deep plum lit by candles: warm pools of light that breathe. */
+.wed-velvet {
+  position: relative;
+  background-color: var(--wed-deep);
+  background-image:
+    radial-gradient(60% 45% at 50% 105%, rgba(255, 190, 110, 0.28), transparent 70%),
+    radial-gradient(50% 40% at 0% 0%, rgba(94, 26, 71, 0.9), transparent 70%),
+    radial-gradient(50% 40% at 100% 0%, rgba(90, 15, 46, 0.9), transparent 70%),
+    radial-gradient(80% 60% at 50% 40%, #4d1640, #2a0b22 75%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.7 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.wed-velvet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(40% 30% at 50% 100%, rgba(255, 200, 120, 0.22), transparent 70%);
+  animation: wed-candle 3.2s ease-in-out infinite alternate;
+}
+@keyframes wed-candle {
+  0% { opacity: 0.55; }
+  30% { opacity: 0.9; }
+  55% { opacity: 0.7; }
+  80% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+/* Ivory card stock with a faint warm grain. */
 .wed-paper {
   background-color: var(--wed-blush);
   background-image:
-    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.45), transparent 40%),
-    radial-gradient(circle at 85% 80%, rgba(240, 169, 138, 0.25), transparent 45%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.1 0 0 0 0 0.15 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.55), transparent 40%),
+    radial-gradient(circle at 88% 82%, rgba(246, 184, 150, 0.22), transparent 45%),
+    radial-gradient(circle at 90% 10%, rgba(142, 155, 99, 0.12), transparent 40%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.1 0 0 0 0 0.25 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 /* The card's double gold border. */
 .wed-frame { position: relative; }
 .wed-frame::before, .wed-frame::after { content: ""; position: absolute; pointer-events: none; border: 1px solid var(--wed-gold); }
 .wed-frame::before { inset: 10px; }
 .wed-frame::after { inset: 16px; opacity: 0.5; }
+/* A gold light that sweeps across a frame now and then. */
+.wed-sheen { position: relative; overflow: hidden; }
+.wed-sheen::before {
+  content: "";
+  position: absolute;
+  inset: -50% -30%;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 240, 200, 0.28) 50%, transparent 58%);
+  transform: translateX(-60%);
+  animation: wed-sheen 7s ease-in-out infinite;
+}
+@keyframes wed-sheen { 0%, 55% { transform: translateX(-60%); } 85%, 100% { transform: translateX(60%); } }
 @media (prefers-reduced-motion: reduce) {
-  .wed-foil { animation: none; }
+  .wed-foil, .wed-foil-deep, .wed-velvet::after, .wed-sheen::before { animation: none; }
 }
 
 /* The bead strand strings itself, bead by bead. */

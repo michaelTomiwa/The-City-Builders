@@ -133,16 +133,16 @@ const weddings: Record<string, Wedding> = {
     // PLACEHOLDER: the couple's own story, chats and voice notes.
     story: [
       {
-        when: "The first hello",
-        place: "Lagos",
-        x: 22,
-        y: 70,
-        title: "One message",
-        text: "A conversation that was meant to last five minutes and ran for two hours.",
+        when: "Campus days",
+        place: "TASUED",
+        x: 26,
+        y: 72,
+        title: "Where it all began",
+        text: "They met as students at Tai Solarin University of Education (TASUED), Ijagun. A hello on campus became a friendship neither of them saw coming.",
         chat: [
           { from: "him", text: "Hi Ayomide, I really enjoyed your contribution in fellowship today 😊", time: "9:12 PM" },
           { from: "her", text: "Aww thank you! Who is this please? 😅", time: "9:20 PM" },
-          { from: "him", text: "Olalekan. Third row, blue shirt.", time: "9:21 PM" },
+          { from: "him", text: "Olalekan. Third row, blue shirt. See you at TASUED tomorrow?", time: "9:21 PM" },
         ],
       },
       {
@@ -182,10 +182,14 @@ const weddings: Record<string, Wedding> = {
       },
     ],
     colours: [
-      { name: "Royal wine", hex: "#65132A" },
-      { name: "Blush", hex: "#F6D2B8" },
-      { name: "Antique gold", hex: "#C9A35A" },
-      { name: "Peach rose", hex: "#F0A98A" },
+      { name: "Deep plum", hex: "#5E1A47" },
+      { name: "Burgundy", hex: "#5A0F2E" },
+      { name: "Champagne gold", hex: "#D6B36E" },
+      { name: "Ivory", hex: "#F3E6C8" },
+      { name: "Sage green", hex: "#8E9B63" },
+      { name: "Peach", hex: "#F6B896" },
+      { name: "Coral pink", hex: "#EE7C74" },
+      { name: "Bronze", hex: "#B0683A" },
     ],
     asoebi: {
       note: "Wear the colours of the day. Pick your group, see the fabric, then order straight from the family.",
@@ -194,11 +198,12 @@ const weddings: Record<string, Wedding> = {
         {
           id: "family",
           for: "Families of the couple",
-          name: "Wine damask & gold gele",
+          name: "Plum damask & champagne gele",
           texture: "damask",
           shades: [
-            { name: "Royal wine", hex: "#65132A" },
-            { name: "Antique gold", hex: "#C9A35A" },
+            { name: "Deep plum", hex: "#5E1A47" },
+            { name: "Burgundy", hex: "#5A0F2E" },
+            { name: "Champagne gold", hex: "#D6B36E" },
           ],
           price: "Price to be confirmed",
           note: "Aso-oke gele included.",
@@ -206,11 +211,12 @@ const weddings: Record<string, Wedding> = {
         {
           id: "friends",
           for: "Friends of the couple",
-          name: "Blush French lace",
+          name: "Ivory French lace",
           texture: "lace",
           shades: [
-            { name: "Blush", hex: "#F3C9AE" },
-            { name: "Peach rose", hex: "#F0A98A" },
+            { name: "Ivory", hex: "#E9D9B4" },
+            { name: "Peach", hex: "#F6B896" },
+            { name: "Coral pink", hex: "#EE7C74" },
           ],
           price: "Price to be confirmed",
           note: "Pair with gold accessories.",
@@ -218,12 +224,12 @@ const weddings: Record<string, Wedding> = {
         {
           id: "church",
           for: "Church family",
-          name: "Satin in wine or gold",
+          name: "Satin in sage, champagne or bronze",
           texture: "satin",
           shades: [
-            { name: "Royal wine", hex: "#7A1733" },
-            { name: "Antique gold", hex: "#C9A35A" },
-            { name: "Blush", hex: "#F3C9AE" },
+            { name: "Sage green", hex: "#8E9B63" },
+            { name: "Champagne gold", hex: "#D6B36E" },
+            { name: "Bronze", hex: "#B0683A" },
           ],
           price: "Price to be confirmed",
         },

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase-server";
 import { AdminHeader, Empty, Panel, Pill, smallButton } from "@/components/admin/ui";
 import { getWedding, weddingSlugs } from "@/lib/wedding";
-import { deleteWeddingToast, moderateWeddingPhoto, moderateWeddingSong, moderateWish } from "../actions";
+import { deleteWeddingToast, moderateWeddingPhoto, moderateWeddingSong, moderateWish, newWeddingHostKey, setWeddingSeats } from "../actions";
+import { CopyText } from "@/components/wedding/copy-text";
+import { absolute } from "@/lib/seo";
 import { checkIn, setTable } from "@/app/wedding/[slug]/pass/[code]/actions";
 
 export const metadata: Metadata = { title: "Weddings" };
@@ -18,13 +20,15 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "sh
 
 export default async function WeddingsAdmin() {
   const supabase = await createClient();
-  const [{ data: r }, { data: wi }, { data: so }, { data: to }, { data: ph }] = await Promise.all([
+  const [{ data: r }, { data: wi }, { data: so }, { data: to }, { data: ph }, { data: ho }] = await Promise.all([
     supabase.from("wedding_rsvps").select("*").order("created_at", { ascending: false }),
     supabase.from("wedding_wishes").select("*").order("created_at", { ascending: false }),
     supabase.from("wedding_songs").select("id, wedding, title, artist, added_by, link, hidden, wedding_song_votes(count)"),
     supabase.from("wedding_toasts").select("*").order("created_at", { ascending: false }),
     supabase.from("wedding_photos").select("*").order("created_at", { ascending: false }).limit(300),
+    supabase.from("wedding_hosts").select("wedding, key, seats"),
   ]);
+  const hosts = (ho ?? []) as { wedding: string; key: string; seats: number }[];
   const rsvps = (r ?? []) as Rsvp[];
   const wishes = (wi ?? []) as Wish[];
   const songs = ((so ?? []) as Song[]).map((x) => ({ ...x, votes: x.wedding_song_votes?.[0]?.count ?? 0 })).sort((a, b) => b.votes - a.votes);
@@ -48,6 +52,8 @@ export default async function WeddingsAdmin() {
           const queue = songs.filter((x) => x.wedding === slug);
           const myToasts = toasts.filter((x) => x.wedding === slug);
           const roll = photos.filter((x) => x.wedding === slug);
+          const hostRow = hosts.find((x) => x.wedding === slug);
+          const hostLink = hostRow ? absolute(`/wedding/${slug}/host?k=${hostRow.key}`) : null;
           return (
             <section key={slug}>
               <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -58,6 +64,30 @@ export default async function WeddingsAdmin() {
                   Open their page
                 </Link>
               </div>
+
+              {hostRow && hostLink && (
+                <Panel className="mt-4">
+                  <p className="font-medium text-paper">Couple &amp; ushers link</p>
+                  <p className="mt-1 text-sm text-paper-dim">
+                    Send this privately to the couple and their ushers. Opening it once on a phone unlocks the guest list ({guests} of {hostRow.seats} seats taken) and lets that phone check passes in at the door. Anyone with it can see guests&apos; phone numbers.
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <code className="min-w-0 max-w-full break-all rounded bg-black/30 px-3 py-2 text-xs text-paper">{hostLink}</code>
+                    <CopyText text={hostLink} label="Copy link" />
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-4">
+                    <form action={setWeddingSeats} className="flex items-center gap-2">
+                      <input type="hidden" name="wedding" value={slug} />
+                      <input name="seats" type="number" min={1} max={5000} defaultValue={hostRow.seats} className="h-9 w-24 rounded border border-white/20 bg-transparent px-2 text-paper" aria-label="Seat cap" />
+                      <button className={smallButton}>Save seats</button>
+                    </form>
+                    <form action={newWeddingHostKey}>
+                      <input type="hidden" name="wedding" value={slug} />
+                      <button className={smallButton}>Make a new link (locks out the old one)</button>
+                    </form>
+                  </div>
+                </Panel>
+              )}
 
               <div className="mt-4 grid gap-4 sm:grid-cols-5">
                 <Panel>

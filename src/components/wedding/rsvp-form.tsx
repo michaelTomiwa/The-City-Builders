@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,23 @@ const label = "font-wed-sans text-sm uppercase tracking-[0.18em] text-[var(--wed
 
 type Done = { name: string; attending: boolean; code: string; guests: number; events: string[] };
 
-export function RsvpForm({ wedding, events, couple, date, hashtag }: { wedding: string; events: Option[]; couple: string; date: string; hashtag: string }) {
+type Seats = { seats: number; left: number } | null;
+
+export function RsvpForm({ wedding, events, couple, date, hashtag, seats: initialSeats }: { wedding: string; events: Option[]; couple: string; date: string; hashtag: string; seats: Seats }) {
+  const [seats, setSeats] = useState<Seats>(initialSeats);
+  const [party, setParty] = useState(1);
+  const [full, setFull] = useState<string | null>(null);
+  // The page is cached for a minute; get the live count when it opens.
+  useEffect(() => {
+    const t = setTimeout(async () => {
+      const { data } = await supabase.rpc("wedding_seats", { p_wedding: wedding });
+      const row = (Array.isArray(data) ? data[0] : data) as { seats: number; seats_left: number } | undefined;
+      if (row) setSeats({ seats: row.seats, left: row.seats_left });
+    }, 0);
+    return () => clearTimeout(t);
+  }, [wedding]);
+  const max = seats ? Math.min(75, seats.left) : 75;
+  const closed = Boolean(seats && seats.left <= 0);
   const [attending, setAttending] = useState<boolean | null>(null);
   const [chosen, setChosen] = useState<string[]>(events.map((e) => e.id));
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
@@ -31,7 +47,9 @@ export function RsvpForm({ wedding, events, couple, date, hashtag }: { wedding: 
     const name = String(form.get("name") ?? "").trim().slice(0, 120);
     if (!name || attending === null) return;
     setStatus("sending");
-    const guests = attending ? Number(form.get("guests") ?? 1) : 0;
+    if (attending && (closed || party < 1 || party > max)) return;
+    const guests = attending ? party : 0;
+    setFull(null);
     const row = {
       wedding,
       name,
@@ -48,7 +66,17 @@ export function RsvpForm({ wedding, events, couple, date, hashtag }: { wedding: 
       code = passCode();
       ({ error } = await supabase.from("wedding_rsvps").insert({ ...row, code }));
     }
+    const left = /seats_full:(\d+)/.exec(error?.message ?? "")?.[1];
+    if (left !== undefined) {
+      const n = Number(left);
+      setSeats((x) => (x ? { ...x, left: n } : x));
+      setParty((p) => Math.max(1, Math.min(p, n)));
+      setFull(n ? `Only ${n} seat${n === 1 ? " is" : "s are"} left now. Lower your party size and send it again.` : "Sorry, the last seats were just taken. Registration is now closed.");
+      if (!n) setAttending(null);
+      return setStatus("idle");
+    }
     if (error) return setStatus("error");
+    if (attending) setSeats((x) => (x ? { ...x, left: Math.max(0, x.left - guests) } : x));
     if (attending) savePass(wedding, { code, name });
     setDone({ name, attending, code, guests, events: row.events });
     setStatus("idle");
@@ -61,13 +89,13 @@ export function RsvpForm({ wedding, events, couple, date, hashtag }: { wedding: 
     return (
       <motion.div className="py-2" role="status" initial={{ opacity: 0, scale: 0.9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 120, damping: 14 }}>
         <Confetti fire={fire} />
-        <p className="wed-foil font-wed-display text-5xl font-semibold italic leading-none sm:text-6xl">{done.attending ? `See you there, ${first}!` : `Thank you, ${first}.`}</p>
+        <p className="wed-foil inline-block pr-3 font-wed-script text-5xl leading-[1.2] sm:text-6xl">{done.attending ? `See you there, ${first}!` : `Thank you, ${first}.`}</p>
         {done.attending ? (
           <>
             <p className="mt-4 max-w-md text-xl leading-relaxed text-[var(--wed-cream)]/85">Here is your pass. Show the QR at the door; it lets in {done.guests === 1 ? "just you" : `your party of ${done.guests}`}.</p>
             <motion.div initial={{ rotateX: 70, y: 60, opacity: 0 }} animate={{ rotateX: 0, y: 0, opacity: 1 }} transition={{ delay: 0.4, duration: 1, ease: [0.22, 1, 0.36, 1] }} style={{ transformPerspective: 1000 }} className="mt-8 max-w-md">
               <PassCard
-                notch="#4a0b19"
+                notch="#3a0f30"
                 p={{ name: done.name, guests: done.guests, events: events.filter((e) => done.events.includes(e.id)).map((e) => e.name), table: null, code: done.code, url, couple, date, hashtag }}
               />
             </motion.div>
@@ -95,6 +123,19 @@ export function RsvpForm({ wedding, events, couple, date, hashtag }: { wedding: 
     <form onSubmit={submit} className="space-y-8">
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
+      {seats && (
+        <div className="wed-sheen flex items-center gap-4 rounded-2xl border border-[var(--wed-gold)]/50 bg-[var(--wed-deep)]/40 px-5 py-4" aria-live="polite">
+          <p className="wed-foil font-wed-display text-5xl font-semibold leading-none lining-nums tabular-nums">{seats.left}</p>
+          <div className="font-wed-sans">
+            <p className="text-[var(--wed-cream)]">{closed ? "All seats are taken" : `of ${seats.seats} seats left`}</p>
+            <div className="mt-2 h-1.5 w-40 overflow-hidden rounded-full bg-white/15 sm:w-56">
+              <motion.div className="h-full rounded-full bg-gradient-to-r from-[var(--wed-gold)] to-[var(--wed-gold-light)]" initial={false} animate={{ width: `${Math.round(((seats.seats - seats.left) / seats.seats) * 100)}%` }} transition={{ duration: 0.8 }} />
+            </div>
+          </div>
+        </div>
+      )}
+      {closed && <p className="rounded-2xl border border-[var(--wed-gold)]/40 px-5 py-4 text-xl leading-relaxed text-[var(--wed-cream)]/85">All {seats?.seats} seats are taken, so registration is closed. You can still let the couple know you can&apos;t make it, and leave them a wish below.</p>}
+
       <fieldset>
         <legend className={`mb-3 ${label}`}>Will you be there?</legend>
         <div className="grid grid-cols-2 gap-3">
@@ -105,10 +146,11 @@ export function RsvpForm({ wedding, events, couple, date, hashtag }: { wedding: 
             <button
               key={String(value)}
               type="button"
+              disabled={value === true && closed}
               aria-pressed={attending === value}
               onClick={() => setAttending(value as boolean)}
               className={cn(
-                "rounded-full border px-5 py-4 text-center font-wed-display text-2xl italic transition-all",
+                "rounded-full border px-5 py-4 text-center font-wed-display text-2xl italic transition-all disabled:cursor-not-allowed disabled:opacity-30",
                 attending === value
                   ? "border-[var(--wed-gold)] bg-gradient-to-b from-[var(--wed-gold-light)] to-[var(--wed-gold)] font-semibold text-[var(--wed-deep)] shadow-[0_10px_30px_-10px_rgba(243,220,160,.7)]"
                   : "border-[var(--wed-gold-light)]/40 text-[var(--wed-cream)] hover:border-[var(--wed-gold)]"
@@ -133,16 +175,28 @@ export function RsvpForm({ wedding, events, couple, date, hashtag }: { wedding: 
 
       {attending && (
         <>
-          <label className="block max-w-[14rem]">
-            <span className={label}>How many, with you?</span>
-            <select name="guests" defaultValue="1" className={cn(field, "[&>option]:text-black")}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div>
+            <span className={label}>How many people are coming, with you?</span>
+            <div className="mt-2 flex items-center gap-3">
+              <button type="button" onClick={() => setParty((p) => Math.max(1, p - 1))} disabled={party <= 1} className="h-12 w-12 rounded-full border border-[var(--wed-gold)]/60 text-2xl text-[var(--wed-gold-light)] disabled:opacity-30" aria-label="One fewer">
+                −
+              </button>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={max}
+                value={party}
+                onChange={(e) => setParty(Math.max(1, Math.min(max, Math.floor(Number(e.target.value) || 1))))}
+                className="h-12 w-24 rounded-full border border-[var(--wed-gold)]/60 bg-transparent text-center font-wed-display text-3xl font-semibold lining-nums text-[var(--wed-cream)] [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+                aria-label="Party size"
+              />
+              <button type="button" onClick={() => setParty((p) => Math.min(max, p + 1))} disabled={party >= max} className="h-12 w-12 rounded-full border border-[var(--wed-gold)]/60 text-2xl text-[var(--wed-gold-light)] disabled:opacity-30" aria-label="One more">
+                +
+              </button>
+            </div>
+            <p className="mt-2 font-wed-sans text-sm text-[var(--wed-cream)]/60">{seats ? `Up to ${max}, the seats left.` : "Count everyone in your party, you included."}</p>
+          </div>
           <fieldset>
             <legend className={`mb-3 ${label}`}>Which will you attend?</legend>
             <div className="flex flex-wrap gap-3">
@@ -173,11 +227,12 @@ export function RsvpForm({ wedding, events, couple, date, hashtag }: { wedding: 
         <textarea name="note" rows={2} maxLength={1000} className={cn(field, "resize-none")} placeholder="Dietary needs, a word for the couple" />
       </label>
 
+      {full && <p className="text-[#ffc9b8]">{full}</p>}
       {status === "error" && <p className="text-[#ffc2b0]">Your reply didn&apos;t go through. Check your connection and send it again.</p>}
 
       <button
         type="submit"
-        disabled={attending === null || status === "sending"}
+        disabled={attending === null || status === "sending" || (attending && closed)}
         className="inline-flex h-14 items-center rounded-full border border-[var(--wed-gold)] bg-[var(--wed-cream)] px-10 font-wed-display text-2xl font-semibold italic text-[var(--wed-wine)] transition-all duration-300 hover:-translate-y-1 hover:bg-[var(--wed-gold-light)] hover:shadow-[0_12px_40px_rgba(243,220,160,.45)] disabled:cursor-not-allowed disabled:opacity-40"
       >
         {status === "sending" ? "Sending…" : attending === false ? "Send my reply" : "Get my pass"}
