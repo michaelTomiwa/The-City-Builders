@@ -133,16 +133,16 @@ const weddings: Record<string, Wedding> = {
     // PLACEHOLDER: the couple's own story, chats and voice notes.
     story: [
       {
-        when: "The first hello",
-        place: "Lagos",
-        x: 22,
-        y: 70,
-        title: "One message",
-        text: "A conversation that was meant to last five minutes and ran for two hours.",
+        when: "Campus days",
+        place: "TASUED",
+        x: 26,
+        y: 72,
+        title: "Where it all began",
+        text: "They met as students at Tai Solarin University of Education (TASUED), Ijagun. A hello on campus became a friendship neither of them saw coming.",
         chat: [
           { from: "him", text: "Hi Ayomide, I really enjoyed your contribution in fellowship today 😊", time: "9:12 PM" },
           { from: "her", text: "Aww thank you! Who is this please? 😅", time: "9:20 PM" },
-          { from: "him", text: "Olalekan. Third row, blue shirt.", time: "9:21 PM" },
+          { from: "him", text: "Olalekan. Third row, blue shirt. See you at TASUED tomorrow?", time: "9:21 PM" },
         ],
       },
       {
