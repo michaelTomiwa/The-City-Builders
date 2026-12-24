@@ -79,8 +79,8 @@ export function Curtain({ monogram }: { monogram: string }) {
           transition={open ? { duration: 0.6, ease } : { type: "spring", stiffness: 120, damping: 12, delay: 0.25 }}
           className="relative flex h-40 w-40 flex-col items-center justify-center rounded-full text-[var(--wed-deep)] sm:h-48 sm:w-48"
           style={{
-            background: "radial-gradient(circle at 35% 30%, #fff1c8, #e2c27a 35%, #c9a35a 60%, #8f6a2c 100%)",
-            boxShadow: "0 0 0 6px rgba(201,163,90,.25), 0 0 90px rgba(243,220,160,.6), inset 0 -10px 24px rgba(0,0,0,.3)",
+            background: "radial-gradient(circle at 35% 30%, #fff6dc, #f1dda8 30%, #d6b36e 60%, #8a6428 100%)",
+            boxShadow: "0 0 0 6px rgba(214,179,110,.25), 0 0 90px rgba(255,210,130,.6), inset 0 -10px 24px rgba(0,0,0,.3)",
           }}
         >
           <motion.span
@@ -89,7 +89,7 @@ export function Curtain({ monogram }: { monogram: string }) {
             transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
           />
           <Crown className="h-6 w-12 text-[var(--wed-wine)]" />
-          <span className="mt-1 font-wed-display text-5xl font-semibold italic sm:text-6xl">{monogram}</span>
+          <span className="mt-1 font-wed-script text-5xl leading-none sm:text-6xl">{monogram}</span>
         </motion.div>
       </div>
       <motion.p
@@ -201,7 +201,7 @@ export function Petals({ count = 22, sparkles = 18, className = "absolute inset-
     return () => clearTimeout(t);
   }, []);
   if (!on) return null;
-  const tones = ["#7d1a33", "#f0a98a", "#a3223f", "#f6c3a8"];
+  const tones = ["#5a0f2e", "#f6b896", "#f3e6c8", "#ee7c74"];
   return (
     <div className={`pointer-events-none overflow-hidden ${className}`} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => {
@@ -218,7 +218,7 @@ export function Petals({ count = 22, sparkles = 18, className = "absolute inset-
               height: size * 0.8,
               background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), ${tones[i % 4]} 60%)`,
               borderRadius: "80% 0 80% 0",
-              boxShadow: "0 2px 4px rgba(52,6,15,.18)",
+              boxShadow: "0 2px 4px rgba(42,11,34,.25)",
             }}
             animate={{ y: [0, 1100 + r(3) * 300], x: [0, (r(4) - 0.5) * 260, (r(7) - 0.5) * 200], rotate: [0, 180 + r(5) * 540], opacity: [0, 1, 1, 0] }}
             transition={{ duration: 12 + r(5) * 10, repeat: Infinity, delay: r(6) * 12, ease: "linear" }}
@@ -264,30 +264,17 @@ export function ScrollThread() {
   return <motion.div className="fixed inset-x-0 top-0 z-40 h-1 origin-left bg-gradient-to-r from-[var(--wed-wine)] via-[var(--wed-gold)] to-[var(--wed-peach)]" style={{ scaleX }} />;
 }
 
-/** Heading that wipes in from behind a band, letter by letter, when it scrolls into view. */
+/** Heading written on in gold, left to right like a pen stroke, when it scrolls into view. */
 export function Title({ children, className }: { children: string; className?: string }) {
-  const words = children.split(" ");
-  let n = 0;
   return (
-    <motion.h2 className={className} initial="hidden" whileInView="shown" viewport={{ once: true, margin: "-60px" }} aria-label={children}>
-      {words.map((w, wi) => (
-        <span key={wi} className="inline-block whitespace-nowrap" aria-hidden="true">
-          {[...w].map((ch) => {
-            const i = n++;
-            return (
-              <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-                <motion.span
-                  className="inline-block"
-                  variants={{ hidden: { y: "110%", rotate: 8 }, shown: { y: "0%", rotate: 0, transition: { duration: 0.75, delay: i * 0.03, ease } } }}
-                >
-                  {ch}
-                </motion.span>
-              </span>
-            );
-          })}
-          {wi < words.length - 1 && <span className="inline-block">&nbsp;</span>}
-        </span>
-      ))}
+    <motion.h2
+      className={`px-[0.15em] py-[0.12em] ${className ?? ""}`}
+      initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.3 }}
+      whileInView={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 1.6, ease: [0.65, 0, 0.35, 1] }}
+    >
+      {children}
     </motion.h2>
   );
 }

@@ -61,13 +61,13 @@ export function RsvpForm({ wedding, events, couple, date, hashtag }: { wedding: 
     return (
       <motion.div className="py-2" role="status" initial={{ opacity: 0, scale: 0.9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 120, damping: 14 }}>
         <Confetti fire={fire} />
-        <p className="wed-foil font-wed-display text-5xl font-semibold italic leading-none sm:text-6xl">{done.attending ? `See you there, ${first}!` : `Thank you, ${first}.`}</p>
+        <p className="wed-foil inline-block pr-3 font-wed-script text-5xl leading-[1.2] sm:text-6xl">{done.attending ? `See you there, ${first}!` : `Thank you, ${first}.`}</p>
         {done.attending ? (
           <>
             <p className="mt-4 max-w-md text-xl leading-relaxed text-[var(--wed-cream)]/85">Here is your pass. Show the QR at the door; it lets in {done.guests === 1 ? "just you" : `your party of ${done.guests}`}.</p>
             <motion.div initial={{ rotateX: 70, y: 60, opacity: 0 }} animate={{ rotateX: 0, y: 0, opacity: 1 }} transition={{ delay: 0.4, duration: 1, ease: [0.22, 1, 0.36, 1] }} style={{ transformPerspective: 1000 }} className="mt-8 max-w-md">
               <PassCard
-                notch="#4a0b19"
+                notch="#3a0f30"
                 p={{ name: done.name, guests: done.guests, events: events.filter((e) => done.events.includes(e.id)).map((e) => e.name), table: null, code: done.code, url, couple, date, hashtag }}
               />
             </motion.div>

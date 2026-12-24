@@ -41,14 +41,14 @@ export default async function PassPage({ params }: PageProps<"/wedding/[slug]/pa
   const url = absolute(`/wedding/${w.slug}/pass/${CODE}`);
 
   return (
-    <main className="wed-paper relative isolate flex min-h-[100svh] flex-col items-center overflow-hidden px-5 py-10">
+    <main className="wed-velvet relative isolate flex min-h-[100svh] flex-col items-center overflow-hidden px-5 py-10">
       <Petals count={12} sparkles={10} className="absolute inset-0 -z-10" />
-      <Link href={`/wedding/${w.slug}`} className="font-wed-caps text-xs tracking-[0.35em] text-[var(--wed-wine)] hover:text-[var(--wed-gold)]">
+      <Link href={`/wedding/${w.slug}`} className="relative z-[1] font-wed-caps text-xs tracking-[0.35em] text-[var(--wed-gold)] hover:text-[var(--wed-gold-light)]">
         {w.hashtag.toUpperCase()}
       </Link>
 
       {usher && (
-        <section className={`mt-6 w-full max-w-md rounded-2xl p-5 font-wed-sans text-base ${pass.checked_in_at ? "bg-[#7a1a1a] text-white" : "bg-[#1f5130] text-white"}`}>
+        <section className={`relative z-[1] mt-6 w-full max-w-md rounded-2xl p-5 font-wed-sans text-base ${pass.checked_in_at ? "bg-[#7a1a1a] text-white" : "bg-[#1f5130] text-white"}`}>
           {pass.checked_in_at ? (
             <>
               <p className="text-xl font-medium">Already used at {at(pass.checked_in_at)}</p>
@@ -81,8 +81,9 @@ export default async function PassPage({ params }: PageProps<"/wedding/[slug]/pa
         </section>
       )}
 
-      <div className="mt-8 w-full max-w-md">
+      <div className="relative z-[1] mt-8 w-full max-w-md">
         <PassCard
+          notch="#3d1131"
           p={{
             name: pass.name,
             guests: pass.guests,
@@ -97,14 +98,14 @@ export default async function PassPage({ params }: PageProps<"/wedding/[slug]/pa
         />
       </div>
 
-      <div className="mt-8 flex w-full max-w-md flex-col gap-3 font-wed-sans">
-        <a href={`/wedding/${w.slug}/pass/${CODE}/card.png`} download={`pass-${CODE}.png`} className="inline-flex h-12 items-center justify-center rounded-full bg-[var(--wed-wine)] px-6 font-medium text-[var(--wed-cream)] transition hover:bg-[var(--wed-deep)]">
+      <div className="relative z-[1] mt-8 flex w-full max-w-md flex-col gap-3 font-wed-sans">
+        <a href={`/wedding/${w.slug}/pass/${CODE}/card.png`} download={`pass-${CODE}.png`} className="inline-flex h-12 items-center justify-center rounded-full bg-gradient-to-b from-[var(--wed-gold-light)] to-[var(--wed-gold)] px-6 font-medium text-[var(--wed-deep)] transition hover:-translate-y-0.5">
           Save pass to photos
         </a>
-        <p className="text-center text-sm leading-relaxed text-[var(--wed-ink)]/70">
+        <p className="text-center text-sm leading-relaxed text-[var(--wed-blush)]/70">
           Keep this page or the saved picture handy. At the door, the ushers scan the QR. Tip: on your phone, use &ldquo;Add to Home Screen&rdquo; to keep the pass one tap away.
         </p>
-        <Link href={`/wedding/${w.slug}`} className="text-center text-[var(--wed-wine)] underline decoration-[var(--wed-gold)] underline-offset-4">
+        <Link href={`/wedding/${w.slug}`} className="text-center text-[var(--wed-gold-light)] underline decoration-[var(--wed-gold)] underline-offset-4">
           Back to the wedding page
         </Link>
       </div>
