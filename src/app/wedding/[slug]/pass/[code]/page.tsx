@@ -7,6 +7,8 @@ import { loadPass, passDate } from "@/lib/wedding-pass";
 import { PassCard } from "@/components/wedding/pass-card";
 import { Petals } from "@/components/wedding/motion";
 import { checkIn, setTable } from "./actions";
+import { hostKey, hostOk } from "@/lib/wedding-host";
+import { hostCheckIn, hostSetTable } from "../../guests/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +39,10 @@ export default async function PassPage({ params }: PageProps<"/wedding/[slug]/pa
   if (!found) notFound();
   const { w, pass } = found;
   const CODE = code.toUpperCase();
-  const usher = await isUsher();
+  const host = await hostOk(w.slug, await hostKey(w.slug));
+  const usher = host || (await isUsher());
+  const checkInAction = host ? hostCheckIn : checkIn;
+  const tableAction = host ? hostSetTable : setTable;
   const url = absolute(`/wedding/${w.slug}/pass/${CODE}`);
 
   return (
@@ -51,32 +56,37 @@ export default async function PassPage({ params }: PageProps<"/wedding/[slug]/pa
         <section className={`relative z-[1] mt-6 w-full max-w-md rounded-2xl p-5 font-wed-sans text-base ${pass.checked_in_at ? "bg-[#7a1a1a] text-white" : "bg-[#1f5130] text-white"}`}>
           {pass.checked_in_at ? (
             <>
-              <p className="text-xl font-medium">Already used at {at(pass.checked_in_at)}</p>
+              <p className="text-xl font-medium">✕ Already used at {at(pass.checked_in_at)}</p>
               <p className="mt-1 text-white/80">This pass has been scanned in before. Check the name and party size with the guest.</p>
             </>
           ) : (
             <>
-              <p className="text-xl font-medium">Valid pass · admits {pass.guests}</p>
-              <form action={checkIn} className="mt-3">
+              <p className="text-xl font-medium">✓ Valid pass · {pass.name} · admits {pass.guests}</p>
+              <form action={checkInAction} className="mt-3">
                 <input type="hidden" name="code" value={CODE} />
                 <input type="hidden" name="slug" value={w.slug} />
                 <button className="h-12 w-full rounded-full bg-white text-lg font-medium text-[#1f5130]">Check in {pass.name.split(" ")[0]}</button>
               </form>
             </>
           )}
-          <form action={setTable} className="mt-4 flex gap-2">
+          <form action={tableAction} className="mt-4 flex gap-2">
             <input type="hidden" name="code" value={CODE} />
             <input type="hidden" name="slug" value={w.slug} />
             <input name="table" defaultValue={pass.table_no ?? ""} placeholder="Table" maxLength={20} className="h-10 min-w-0 flex-1 rounded-full border-0 bg-white/15 px-4 text-white placeholder:text-white/60" />
             <button className="h-10 rounded-full bg-white/20 px-4">Save table</button>
           </form>
           {pass.checked_in_at && (
-            <form action={checkIn} className="mt-3">
+            <form action={checkInAction} className="mt-3">
               <input type="hidden" name="code" value={CODE} />
               <input type="hidden" name="slug" value={w.slug} />
               <input type="hidden" name="undo" value="1" />
               <button className="text-sm text-white/80 underline underline-offset-4">Undo check-in</button>
             </form>
+          )}
+          {host && (
+            <Link href={`/wedding/${w.slug}/guests`} className="mt-4 block text-sm text-white/80 underline underline-offset-4">
+              Back to the guest list
+            </Link>
           )}
         </section>
       )}

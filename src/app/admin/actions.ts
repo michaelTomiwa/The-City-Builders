@@ -516,3 +516,21 @@ export async function deleteWeddingToast(formData: FormData) {
   check((await supabase.from("wedding_toasts").delete().eq("id", id)).error);
   revalidatePath("/admin/weddings");
 }
+
+/** A fresh host key for a wedding: the old couple/usher link stops working everywhere. */
+export async function newWeddingHostKey(formData: FormData) {
+  const { supabase } = await staff();
+  const wedding = text(formData, "wedding");
+  const { randomBytes } = await import("node:crypto");
+  check((await supabase.from("wedding_hosts").update({ key: randomBytes(12).toString("hex") }).eq("wedding", wedding)).error);
+  revalidatePath("/admin/weddings");
+}
+
+export async function setWeddingSeats(formData: FormData) {
+  const { supabase } = await staff();
+  const wedding = text(formData, "wedding");
+  const seats = Math.floor(Number(text(formData, "seats")));
+  if (!(seats >= 1 && seats <= 5000)) throw new Error("Seats must be between 1 and 5000.");
+  check((await supabase.from("wedding_hosts").update({ seats }).eq("wedding", wedding)).error);
+  revalidatePath("/admin/weddings");
+}

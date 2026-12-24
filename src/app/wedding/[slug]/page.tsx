@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { seatsFor } from "@/lib/wedding-host";
 import { eventLabel, getWedding, googleCalendarLink, lagosIso, rideLinks, weddingSlugs } from "@/lib/wedding";
 import { absolute } from "@/lib/seo";
 import { Countdown } from "@/components/wedding/countdown";
@@ -67,6 +68,7 @@ export default async function WeddingPage({ params }: PageProps<"/wedding/[slug]
 
   const { data } = await supabase.from("wedding_wishes").select("id, name, message, created_at").eq("wedding", w.slug).order("created_at", { ascending: false }).limit(60);
   const wishes = (data ?? []) as Wish[];
+  const seats = await seatsFor(w.slug);
 
   const main = w.events.find((e) => e.id === w.mainEvent) ?? w.events[0];
   const mainDate = eventLabel(main);
@@ -248,13 +250,13 @@ export default async function WeddingPage({ params }: PageProps<"/wedding/[slug]
             <Title className="wed-foil mt-1 font-wed-script text-[clamp(3rem,9vw,5.2rem)] font-normal leading-[1.15]">Will you celebrate with us?</Title>
             <Rise>
               <p className="mt-5 text-xl leading-relaxed text-[var(--wed-cream)]/80">
-                Please reply by {rsvpBy.weekday}, {rsvpBy.day} {rsvpBy.month}. Say yes and you get a VIP pass with your own QR code, your seat and how many it admits.
+                Please reply by {rsvpBy.weekday}, {rsvpBy.day} {rsvpBy.month}. Register your name and how many are coming, and you get a VIP pass with your own QR code.{seats ? ` There are ${seats.seats} seats in all, so register early.` : ""}
               </p>
               <p className="mt-4 font-wed-sans text-sm text-[var(--wed-gold-light)]/80">Entry to the reception is by pass only.</p>
             </Rise>
           </div>
           <Rise delay={0.15}>
-            <RsvpForm wedding={w.slug} events={w.events.map(({ id, name }) => ({ id, name }))} couple={`${w.bride} & ${w.groom}`} date={passDate} hashtag={w.hashtag} />
+            <RsvpForm wedding={w.slug} events={w.events.map(({ id, name }) => ({ id, name }))} couple={`${w.bride} & ${w.groom}`} date={passDate} hashtag={w.hashtag} seats={seats ? { seats: seats.seats, left: seats.left } : null} />
           </Rise>
         </div>
       </section>

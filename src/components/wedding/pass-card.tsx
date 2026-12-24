@@ -52,11 +52,11 @@ export function PassCard({ p, className, notch = "var(--wed-deep)" }: { p: PassI
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 font-wed-sans text-sm">
             <div>
               <dt className="text-[11px] uppercase tracking-[0.2em] text-[var(--wed-ink)]/60">Admits</dt>
-              <dd className="font-wed-display text-2xl font-semibold leading-none text-[var(--wed-wine)]">{p.guests}</dd>
+              <dd className="font-wed-display text-2xl font-semibold leading-none lining-nums text-[var(--wed-wine)]">{p.guests}</dd>
             </div>
             <div>
               <dt className="text-[11px] uppercase tracking-[0.2em] text-[var(--wed-ink)]/60">Table</dt>
-              <dd className="font-wed-display text-2xl font-semibold leading-none text-[var(--wed-wine)]">{p.table || "TBA"}</dd>
+              <dd className="font-wed-display text-2xl font-semibold leading-none lining-nums text-[var(--wed-wine)]">{p.table || "TBA"}</dd>
             </div>
             <div className="col-span-2">
               <dt className="text-[11px] uppercase tracking-[0.2em] text-[var(--wed-ink)]/60">For</dt>
